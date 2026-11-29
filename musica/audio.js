@@ -5,19 +5,34 @@
         Aud.scope(canvas) · Aud.wave('sine'|'rich'|'square'|'noise'|'flat', {...}) · Aud.sayEN('vibrate') */
 (function () {
 'use strict';
-let AC = null, OUT = null, AN = null, live = [];
+let AC = null, OUT = null, AN = null, live = [], unlocked = false;
 
+/* En iPhone/iPad: modo «reproducción» para que suene aunque el interruptor de silencio esté activado
+   (navigator.audioSession en Safari 16.4+ y, como respaldo, un <audio> silencioso en bucle). */
+const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+function unlock() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback' } catch (e) { }
+  if (unlocked) return; unlocked = true;
+  try { const a = new Audio(SILENT); a.loop = true; a.setAttribute('playsinline', ''); a.volume = .01; const pr = a.play(); if (pr && pr.catch) pr.catch(() => { unlocked = false }) } catch (e) { unlocked = false }
+}
 function ctx() {
+  unlock();
   if (!AC) {
     AC = new (window.AudioContext || window.webkitAudioContext)();
-    OUT = AC.createGain(); OUT.gain.value = .9;
+    OUT = AC.createGain(); OUT.gain.value = 1;
+    const comp = AC.createDynamicsCompressor();          /* sube lo flojo y evita saturar */
+    comp.threshold.value = -10; comp.knee.value = 6; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .25;
+    const mk = AC.createGain(); mk.gain.value = 1.5;
+    const lim = AC.createDynamicsCompressor();           /* limitador final: nada pasa de ~0 dB */
+    lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .0005; lim.release.value = .08;
+    const trim = AC.createGain(); trim.gain.value = .9;
     AN = AC.createAnalyser(); AN.fftSize = 2048;
-    OUT.connect(AN); AN.connect(AC.destination);
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback' } catch (e) { }
+    OUT.connect(comp); comp.connect(mk); mk.connect(lim); lim.connect(trim); trim.connect(AN); AN.connect(AC.destination);
   }
-  if (AC.state === 'suspended') AC.resume();
+  if (AC.state !== 'running') { try { AC.resume() } catch (e) { } }      /* «suspended» o «interrupted» (iOS tras bloquear) */
   return AC;
 }
+['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, () => { unlock(); if (AC && AC.state !== 'running') { try { AC.resume() } catch (e) { } } }, { capture: true, passive: true }));
 function stop() { live.forEach(n => { try { n.stop() } catch (e) { } }); live = [] }
 const keep = n => { live.push(n); n.onended = () => { live = live.filter(x => x !== n) }; return n };
 
@@ -25,6 +40,10 @@ const keep = n => { live.push(n); n.onended = () => { live = live.filter(x => x 
 const HARM = {
   pure: [0, 1],
   flute: [0, 1, .22, .06, .02],
+  /* versiones con armónicos para notas graves: el altavoz del móvil casi no reproduce por debajo de ~300 Hz,
+     pero el oído sigue oyendo la misma altura gracias a los armónicos */
+  pureLow: [0, 1, .55, .3, .12],
+  fluteLow: [0, 1, .6, .3, .12, .05],
   piano: [0, 1, .55, .3, .18, .1, .06, .03],
   organ: [0, 1, .9, .5, .45, .3, .2, .15, .1],
   violin: [0, 1, .62, .45, .35, .28, .22, .18, .14, .1, .08],
@@ -37,14 +56,14 @@ function note(f, d, t, v, at) {
   if (t === 'click') { const o = keep(c.createOscillator()); o.frequency.value = f || 1500; o.type = 'square'; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.18 * vol, t0 + .002); g.gain.exponentialRampToValueAtTime(.0001, t0 + .05); o.connect(g); o.start(t0); o.stop(t0 + .06); return t0 + .06 }
   if (t === 'wood') { const o = keep(c.createOscillator()); o.frequency.value = f || 800; o.type = 'sine'; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5 * vol, t0 + .003); g.gain.setValueAtTime(.5 * vol, t0 + Math.max(.02, d - .06)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); o.start(t0); o.stop(t0 + d + .02); return t0 + d }
   const o = keep(c.createOscillator());
-  const h = HARM[t] || HARM.pure, real = new Float32Array(h.length), imag = Float32Array.from(h);
+  const h = (f < 330 && (t === 'pure' || t === 'flute') ? HARM[t + 'Low'] : HARM[t]) || HARM.pure, real = new Float32Array(h.length), imag = Float32Array.from(h);
   o.setPeriodicWave(c.createPeriodicWave(real, imag));
   o.frequency.value = f;
   if (t === 'flute' || t === 'violin') { const l = keep(c.createOscillator()), lg = c.createGain(); l.frequency.value = t === 'flute' ? 5 : 6; lg.gain.value = f * .006; l.connect(lg).connect(o.frequency); l.start(t0); l.stop(t0 + d + .3) }
-  const peak = (t === 'pure' ? .32 : .26) * vol;
+  const peak = (t === 'pure' ? .32 : t === 'piano' ? .34 : .26) * vol, att = t === 'violin' ? .12 : t === 'flute' ? .08 : .03;
   g.gain.setValueAtTime(.0001, t0);
-  if (t === 'piano') { g.gain.exponentialRampToValueAtTime(peak, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d) }
-  else { g.gain.exponentialRampToValueAtTime(peak, t0 + (t === 'violin' ? .12 : t === 'flute' ? .08 : .03)); g.gain.setValueAtTime(peak, t0 + d - .15); g.gain.exponentialRampToValueAtTime(.0001, t0 + d) }
+  if (t === 'piano') { g.gain.exponentialRampToValueAtTime(peak, t0 + .01); g.gain.exponentialRampToValueAtTime(peak * .35, t0 + Math.min(d * .5, .5)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d) }
+  else { const att2 = Math.min(att, d * .3); g.gain.exponentialRampToValueAtTime(peak, t0 + att2); g.gain.setValueAtTime(peak, Math.max(t0 + att2 + .005, t0 + d - .15)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d) }
   o.connect(g); o.start(t0); o.stop(t0 + d + .05);
   return t0 + d;
 }
@@ -63,7 +82,7 @@ function noiseBuf(kind, d) {
   for (let i = 0; i < n; i++) {
     const w = Math.random() * 2 - 1;
     if (kind === 'rumble') { last = (last + .02 * w) / 1.02; x[i] = last * 3.5 }
-    else if (kind === 'rain') x[i] = Math.random() < .004 ? w : x[i - 1] * .7 || 0;
+    else if (kind === 'rain') { if (Math.random() < .0016) last = .6 + Math.random() * .4; else last *= .996; x[i] = w * last }
     else x[i] = w;
   }
   if (kind === 'crash') for (let i = 0; i < n; i++) x[i] *= Math.exp(-i / (sr * .35)) * (1 + .6 * Math.sin(i / 37));
@@ -73,10 +92,10 @@ function noise(kind, d) {
   const c = ctx(), t0 = c.currentTime + .02, g = c.createGain(), s = keep(c.createBufferSource());
   s.buffer = noiseBuf(kind, d);
   let node = s;
-  if (kind === 'rumble') { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; node.connect(lp); node = lp }
-  if (kind === 'wind') { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.setValueAtTime(300, t0); bp.frequency.linearRampToValueAtTime(1400, t0 + d / 2); bp.frequency.linearRampToValueAtTime(400, t0 + d); node.connect(bp); node = bp }
+  if (kind === 'rumble') { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; node.connect(lp); node = lp }
+  if (kind === 'wind') { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9; bp.frequency.setValueAtTime(300, t0); bp.frequency.linearRampToValueAtTime(1400, t0 + d / 2); bp.frequency.linearRampToValueAtTime(400, t0 + d); node.connect(bp); node = bp }
   if (kind === 'drill') { const o = keep(c.createOscillator()); o.type = 'sawtooth'; for (let k = 0; k * .04 < d; k++) o.frequency.setValueAtTime(90 + Math.random() * 260, t0 + k * .04); const og = c.createGain(); og.gain.value = .5; o.connect(og).connect(g); o.start(t0); o.stop(t0 + d) }
-  const vol = { static: .2, rumble: .55, crash: .55, rain: .6, wind: .9, drill: .12 }[kind] || .3;
+  const vol = { static: .2, rumble: .6, crash: .32, rain: .5, wind: .8, drill: .18 }[kind] || .3;
   g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .02); g.gain.setValueAtTime(vol, t0 + d - .12); g.gain.exponentialRampToValueAtTime(.0001, t0 + d);
   node.connect(g); g.connect(OUT); s.start(t0); s.stop(t0 + d);
   return t0 + d;
@@ -97,7 +116,7 @@ function play(snd) {
 /* ---------- tono continuo (para los controles deslizantes) ---------- */
 function hold(f, t, v) {
   const c = ctx(); stop();
-  const o = c.createOscillator(), g = c.createGain(), h = HARM[t || 'pure'] || HARM.pure;
+  const o = c.createOscillator(), g = c.createGain(), h = HARM[(t || 'pure') + 'Low'] || HARM[t] || HARM.pure;
   o.setPeriodicWave(c.createPeriodicWave(new Float32Array(h.length), Float32Array.from(h)));
   o.frequency.value = f; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.3 * (v == null ? 1 : v), c.currentTime + .05);
   o.connect(g).connect(OUT); o.start();

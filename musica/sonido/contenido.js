@@ -26,7 +26,7 @@ M.addType('listen', (w, st, api) => {
   const pb = w.querySelector('.play'); let heard = false, playing = false;
   if (st.scope) Aud.scope(w.querySelector('.scope'));
   pb.onclick = async () => {
-    if (playing) return; playing = true; pb.classList.add('on'); pb.textContent = '🔊 Listening…';
+    if (playing) return; playing = true; pb.classList.add('on'); pb.innerHTML = '<span class="eqz"><i></i><i></i><i></i><i></i></span> Listening…';
     try { await (st.play ? st.play(w) : Aud.play(st.snd)) } catch (e) { }
     playing = false; pb.classList.remove('on'); pb.textContent = '🔁 Listen again';
     if (!heard) { heard = true; w.querySelectorAll('.choices button:not(.bad)').forEach(b => b.disabled = false) }
@@ -104,7 +104,7 @@ const NOISES = [
   { n: 'static', name: 'TV static', es: 'una tele sin señal' }, { n: 'rumble', name: 'an engine', es: 'un motor' },
   { n: 'crash', name: 'something falling', es: 'algo que se cae' }, { n: 'rain', name: 'rain on a window', es: 'lluvia en la ventana' },
   { n: 'wind', name: 'the wind', es: 'el viento' }, { n: 'drill', name: 'a drill', es: 'un taladro' }];
-const FREQ = [196, 220, 262, 294, 330, 392, 440];
+const FREQ = [262, 294, 330, 392, 440, 523];
 
 M.addDemo('string', host => {
   host.innerHTML = `<div class="box" style="text-align:center"><svg class="str" viewBox="0 0 320 120"><rect x="6" y="40" width="16" height="40" rx="4" fill="#b08455"/><rect x="298" y="40" width="16" height="40" rx="4" fill="#b08455"/><path class="s1" d="M20 60 Q160 60 300 60" stroke="#6b4a2b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
@@ -146,7 +146,7 @@ function exListen(lvl) {
   const r = Math.random();
   let snd, ans, reveal;
   if (r < .14) { snd = { k: 'sil', d: 2 }; ans = 2; reveal = `${W('flat', { hpx: 50 })}<p style="margin:6px 0 0"><b>Silence</b>: nothing vibrates, so there is no wave. ${EQ('Silencio: nada vibra, así que no hay onda.')}</p>` }
-  else if (r < .57) { const s = pick(NOTES); snd = { k: 'note', t: s.t, f: pick(FREQ), d: 1.6 }; ans = 0; reveal = `${W(s.t === 'pure' ? 'sine' : s.t === 'organ' || s.t === 'clarinet' ? 'square' : 'rich', { hpx: 60, cyc: 4 })}<p style="margin:6px 0 0">It was <b>${s.name}</b>: a musical sound. Its wave is <span class="tag reg">regular</span> (it repeats). ${EQ(`Era ${s.es}: un sonido musical. Su onda es regular (se repite).`)}</p>` }
+  else if (r < .57) { const s = pick(NOTES); snd = { k: 'note', t: s.t, f: s.t === 'pure' ? pick([392, 440, 523]) : pick(FREQ), d: 1.6 }; ans = 0; reveal = `${W(s.t === 'pure' ? 'sine' : s.t === 'organ' || s.t === 'clarinet' ? 'square' : 'rich', { hpx: 60, cyc: 4 })}<p style="margin:6px 0 0">It was <b>${s.name}</b>: a musical sound. Its wave is <span class="tag reg">regular</span> (it repeats). ${EQ(`Era ${s.es}: un sonido musical. Su onda es regular (se repite).`)}</p>` }
   else { const s = pick(NOISES); snd = { k: 'noise', n: s.n, d: 1.6 }; ans = 1; reveal = `${W('noise', { hpx: 60, seed: rnd(1, 99) })}<p style="margin:6px 0 0">It was <b>${s.name}</b>: a noise. Its wave is <span class="tag irr">irregular</span>. ${EQ(`Era ${s.es}: un ruido. Su onda es irregular.`)}</p>` }
   return {
     skill: 'listen', label: 'Escuchar: ¿sonido musical, ruido o silencio?', title: `👂 Listen and decide ${EQ('Escucha y decide')}`,
@@ -206,16 +206,16 @@ const gen1 = lvl => mix(lvl, [
 const fband = f => f < 250 ? ['low', 'grave', '#2f6fd6'] : f <= 550 ? ['medium', 'medio', '#3c9a3c'] : ['high', 'agudo', '#d9467a'];
 M.addDemo('freq', host => {
   host.innerHTML = `<div class="box" style="text-align:center"><div class="fqv"><b class="hz">262 Hz</b> <span class="tag fb"></span></div><div class="fwv"></div>
-    <input class="rng" type="range" min="100" max="1000" step="1" value="262" aria-label="Frequency"><div class="rlab"><span>low</span><span>high</span></div>
+    <input class="rng" type="range" min="150" max="1000" step="1" value="262" aria-label="Frequency"><div class="rlab"><span>low</span><span>high</span></div>
     <button class="play">▶️ Play</button>${ES('Mueve el control: con <b>más vibraciones por segundo</b> (más hercios) la onda se aprieta y el sonido es más <b>agudo</b>; con menos, más <b>grave</b>.')}</div>`;
   const r = host.querySelector('.rng'), b = host.querySelector('.play'); let h = null;
   const draw = () => { const f = +r.value, [en, , c] = fband(f); host.querySelector('.hz').textContent = f + ' Hz'; const t = host.querySelector('.fb'); t.textContent = en + ' frequency'; t.style.background = c + '22'; t.style.color = c; host.querySelector('.fwv').innerHTML = W('sine', { hpx: 70, cyc: f / 70, color: c }); if (h) h.freq(f) };
   r.oninput = draw; draw();
-  b.onclick = () => { if (h) { h.stop(); h = null; b.textContent = '▶️ Play'; b.classList.remove('on') } else { h = Aud.hold(+r.value, 'pure', .8); b.textContent = '⏹️ Stop'; b.classList.add('on') } };
+  b.onclick = () => { if (h) { h.stop(); h = null; b.textContent = '▶️ Play'; b.classList.remove('on') } else { h = Aud.hold(+r.value, 'flute', .9); b.textContent = '⏹️ Stop'; b.classList.add('on') } };
   alive(host, () => { if (h) h.stop() });
 });
 M.addDemo('three', host => {
-  const rows = [[150, 2, 'Low frequency', 'baja frecuencia → sonido grave', '#2f6fd6'], [400, 5, 'Medium frequency', 'frecuencia media', '#3c9a3c'], [900, 11, 'High frequency', 'alta frecuencia → sonido agudo', '#d9467a']];
+  const rows = [[220, 2, 'Low frequency', 'baja frecuencia → sonido grave', '#2f6fd6'], [440, 5, 'Medium frequency', 'frecuencia media', '#3c9a3c'], [880, 11, 'High frequency', 'alta frecuencia → sonido agudo', '#d9467a']];
   host.innerHTML = `<div class="box">${rows.map(([f, c, en, es, col]) => `<div class="frow"><div class="wbox" style="flex:1">${W('sine', { hpx: 40, cyc: c, color: col })}</div><button class="play alt" data-f="${f}" style="padding:8px 12px;font-size:15px">▶️ ${en}</button></div>`).join('')}${ES('Baja frecuencia (pocas ondas) → sonido <b>grave</b>. Alta frecuencia (muchas ondas) → sonido <b>agudo</b>.')}</div>`;
   host.querySelectorAll('.play').forEach(b => b.onclick = () => Aud.play({ k: 'note', t: 'pure', f: +b.dataset.f, d: 1.2 }));
 });
@@ -243,8 +243,8 @@ M.addDemo('doppler', host => {
 
 function exHigher(lvl) {
   const askLow = lvl > 1 && Math.random() < .5, r = lvl === 1 ? 2 + Math.random() : lvl === 2 ? 1.4 + Math.random() * .3 : 1.15 + Math.random() * .12;
-  const lo = rnd(160, 300), hi = Math.round(lo * r), firstHigh = Math.random() < .5, f1 = firstHigh ? hi : lo, f2 = firstHigh ? lo : hi;
-  const t = pick(['pure', 'piano', 'flute']), ans = (askLow ? !firstHigh : firstHigh) ? 0 : 1;
+  const lo = rnd(240, 360), hi = Math.round(lo * r), firstHigh = Math.random() < .5, f1 = firstHigh ? hi : lo, f2 = firstHigh ? lo : hi;
+  const t = pick(['piano', 'flute', 'violin']), ans = (askLow ? !firstHigh : firstHigh) ? 0 : 1;
   const reveal = `<div class="frow"><div class="wbox" style="flex:1">${W('sine', { hpx: 36, cyc: f1 / 60, color: fband(f1)[2] })}<div class="wcap">1️⃣ ${f1} Hz · ${f1 === hi ? 'higher' : 'lower'}</div></div><div class="wbox" style="flex:1">${W('sine', { hpx: 36, cyc: f2 / 60, color: fband(f2)[2] })}<div class="wcap">2️⃣ ${f2} Hz · ${f2 === hi ? 'higher' : 'lower'}</div></div></div><p style="margin:6px 0 0">More vibrations per second (Hz) → <b>higher</b> sound. ${EQ('Más vibraciones por segundo (Hz) → sonido más agudo.')}</p>`;
   return {
     skill: 'higher', label: 'Escuchar: ¿qué sonido es más agudo / más grave?', title: `👂 Listen to two sounds ${EQ('Escucha dos sonidos')}`,
@@ -328,7 +328,7 @@ M.addDemo('journey', host => {
     for (let i = 0; i < G.PATH.length && host.isConnected; i++) {
       const a = G.PATH[Math.max(0, i - 1)].p, z = G.PATH[i].p, t0 = performance.now();
       cen.innerHTML = G.PATH[i].en; ces.textContent = '🇪🇸 ' + G.PATH[i].es;
-      if (i === 3) Aud.note(330, .5, 'pure', .5); if (i === G.PATH.length - 1) Aud.play({ k: 'seq', t: 'piano', notes: [{ f: 262, d: .15 }, { f: 330, d: .15 }, { f: 392, d: .5 }] });
+      if (i === 0) Aud.play({ k: 'note', t: 'flute', f: 392, d: 1.4 }); if (i === 3) Aud.note(523, .5, 'pure', .6); if (i === G.PATH.length - 1) Aud.play({ k: 'seq', t: 'piano', notes: [{ f: 262, d: .15 }, { f: 330, d: .15 }, { f: 392, d: .5 }] });
       await new Promise(r => { const fr = n => { const x = Math.min(1, (n - t0) / 700); dot.setAttribute('cx', a[0] + (z[0] - a[0]) * x); dot.setAttribute('cy', a[1] + (z[1] - a[1]) * x); x < 1 ? requestAnimationFrame(fr) : r() }; requestAnimationFrame(fr) });
       await sleep(1500);
     }
@@ -390,14 +390,14 @@ const gen3 = lvl => mix(lvl, [
    BLOQUE 4 · The 4 properties of sound
    ===================================================================================== */
 const PROPS = [['pitch', 'altura', 'Hz', 'low sound / high sound', 'grave / agudo'], ['duration', 'duración', 'seconds', 'short sound / long sound', 'corto / largo'], ['intensity', 'intensidad', 'dB', 'soft sound / loud sound', 'suave / fuerte'], ['timbre', 'timbre', 'tone colour', 'what source?', '¿qué lo produce?']];
-const PAIRS = { pitch: [{ f: 262 }, { f: 523 }], duration: [{ d: .35 }, { d: 1.6 }], intensity: [{ v: .22 }, { v: 1 }], timbre: [{ t: 'flute' }, { t: 'violin' }] };
+const PAIRS = { pitch: [{ f: 262 }, { f: 523 }], duration: [{ d: .35 }, { d: 1.6 }], intensity: [{ v: .3 }, { v: 1 }], timbre: [{ t: 'flute' }, { t: 'violin' }] };
 function pnote(o) { Aud.ctx(); Aud.stop(); Aud.note(o.f || 330, o.d || .9, o.t || 'piano', o.v == null ? 1 : o.v); return sleep((o.d || .9) * 1000 + 100) }
 M.addDemo('props', host => {
   host.innerHTML = `<div class="box">${PROPS.map(([en, es, u, a]) => `<div class="prow"><div><b>${en}</b> <span class="muted">(${u})</span><br><small>${a}</small></div><div class="pbtn"><button class="play alt" data-k="${en}" data-w="0">1</button><button class="play alt" data-k="${en}" data-w="1">2</button></div></div>`).join('')}${ES('Pulsa 1 y 2 en cada fila: solo cambia una cualidad. <b>Altura</b>: grave/agudo (Hz). <b>Duración</b>: corto/largo (segundos). <b>Intensidad</b>: suave/fuerte (dB). <b>Timbre</b>: el «color» del sonido, que nos dice qué lo produce.')}</div>`;
   host.querySelectorAll('.play').forEach(b => b.onclick = () => pnote(PAIRS[b.dataset.k][+b.dataset.w]));
 });
 M.addDemo('pitch2', host => {
-  host.innerHTML = `<div class="box" style="text-align:center"><div class="cmp"><button class="play" data-f="196">🐻 Low sound</button><button class="play" data-f="784">🐦 High sound</button></div><canvas class="scope"></canvas>${ES('Grave = pocas vibraciones por segundo. Agudo = muchas. Mira cómo cambia la onda.')}</div>`;
+  host.innerHTML = `<div class="box" style="text-align:center"><div class="cmp"><button class="play" data-f="220">🐻 Low sound</button><button class="play" data-f="880">🐦 High sound</button></div><canvas class="scope"></canvas>${ES('Grave = pocas vibraciones por segundo. Agudo = muchas. Mira cómo cambia la onda.')}</div>`;
   Aud.scope(host.querySelector('.scope'));
   host.querySelectorAll('.play').forEach(b => b.onclick = () => pnote({ f: +b.dataset.f, t: 'flute', d: 1.4 }));
 });
@@ -405,23 +405,23 @@ M.addDemo('loud', host => {
   host.innerHTML = `<div class="box" style="text-align:center"><div class="fqv"><b class="db">60 dB</b></div><div class="fwv"></div><input class="rng" type="range" min="20" max="100" value="60" aria-label="Intensity"><div class="rlab"><span>soft</span><span>loud</span></div><button class="play">▶️ Play</button>
     ${ES('Mueve el control: cuanto más <b>alta</b> es la onda (amplitud), más <b>fuerte</b> suena. Se mide en <b>decibelios (dB)</b>.')}</div>`;
   const r = host.querySelector('.rng'), b = host.querySelector('.play'); let h = null;
-  const draw = () => { const v = (+r.value - 20) / 80; host.querySelector('.db').textContent = r.value + ' dB'; host.querySelector('.fwv').innerHTML = W('sine', { hpx: 80, cyc: 4, amp: .1 + v * .9, color: '#d9467a' }); if (h) h.vol(.06 + v * .94) };
+  const draw = () => { const v = (+r.value - 20) / 80; host.querySelector('.db').textContent = r.value + ' dB'; host.querySelector('.fwv').innerHTML = W('sine', { hpx: 80, cyc: 4, amp: .1 + v * .9, color: '#d9467a' }); if (h) h.vol(.12 + v * .88) };
   r.oninput = draw; draw();
-  b.onclick = () => { if (h) { h.stop(); h = null; b.textContent = '▶️ Play'; b.classList.remove('on') } else { h = Aud.hold(330, 'flute', .06 + (+r.value - 20) / 80 * .94); b.textContent = '⏹️ Stop'; b.classList.add('on') } };
+  b.onclick = () => { if (h) { h.stop(); h = null; b.textContent = '▶️ Play'; b.classList.remove('on') } else { h = Aud.hold(392, 'flute', .12 + (+r.value - 20) / 80 * .88); b.textContent = '⏹️ Stop'; b.classList.add('on') } };
   alive(host, () => { if (h) h.stop() });
 });
 M.addDemo('timbre', host => {
   const ins = [['flute', '🪈 Flute'], ['piano', '🎹 Piano'], ['guitar', '🎸 Guitar'], ['violin', '🎻 Violin']];
-  host.innerHTML = `<div class="box" style="text-align:center"><p style="margin:0 0 6px;font-weight:800">Same note (Do), same length, same intensity:</p><div class="cmp">${ins.map(([t, n]) => `<button class="play alt" data-t="${t}" style="padding:8px 12px;font-size:15px">${n}</button>`).join('')}</div><canvas class="scope"></canvas>${ES('Es la misma nota, igual de larga e igual de fuerte, pero cada instrumento tiene su <b>timbre</b>: su forma de onda. Por eso sabes qué instrumento suena.')}</div>`;
+  host.innerHTML = `<div class="box" style="text-align:center"><p style="margin:0 0 6px;font-weight:800">Same note, same length, same intensity:</p><div class="cmp">${ins.map(([t, n]) => `<button class="play alt" data-t="${t}" style="padding:8px 12px;font-size:15px">${n}</button>`).join('')}</div><canvas class="scope"></canvas>${ES('Es la misma nota, igual de larga e igual de fuerte, pero cada instrumento tiene su <b>timbre</b>: su forma de onda. Por eso sabes qué instrumento suena.')}</div>`;
   Aud.scope(host.querySelector('.scope'));
-  host.querySelectorAll('.play').forEach(b => b.onclick = () => pnote({ f: 262, t: b.dataset.t, d: 1.5 }));
+  host.querySelectorAll('.play').forEach(b => b.onclick = () => pnote({ f: 392, t: b.dataset.t, d: 1.5 }));
 });
 function exChanged(lvl) {
   const keys = ['pitch', 'duration', 'intensity', 'timbre'], k = pick(keys);
-  const base = { f: pick([262, 294, 330]), d: .9, t: pick(['piano', 'flute', 'organ']), v: .9 }, b2 = { ...base };
+  const base = { f: pick([330, 392, 440]), d: .9, t: pick(['piano', 'flute', 'organ']), v: .9 }, b2 = { ...base };
   if (k === 'pitch') b2.f = Math.round(base.f * (lvl === 3 ? pick([1.26, .8]) : pick([1.5, .67])));
   if (k === 'duration') { base.d = lvl === 3 ? .5 : .35; b2.d = 1.5; if (Math.random() < .5) [base.d, b2.d] = [b2.d, base.d] }
-  if (k === 'intensity') { b2.v = lvl === 3 ? .35 : .2; if (Math.random() < .5) [base.v, b2.v] = [b2.v, base.v] }
+  if (k === 'intensity') { b2.v = lvl === 3 ? .45 : .3; if (Math.random() < .5) [base.v, b2.v] = [b2.v, base.v] }
   if (k === 'timbre') b2.t = pick(['guitar', 'violin', 'flute', 'piano', 'organ'].filter(t => t !== base.t));
   const opts = keys.map(x => x[0].toUpperCase() + x.slice(1)), ans = keys.indexOf(k);
   const play = async () => { await pnote(base); await sleep(350); await pnote(b2) };
@@ -456,7 +456,7 @@ function exHz() {
 function exTimbre(lvl) {
   const ins = [['guitar', '🎸 guitar'], ['flute', '🪈 flute'], ['violin', '🎻 violin'], ['piano', '🎹 piano']], set = shuffle(ins).slice(0, lvl === 3 ? 4 : 3), x = set[0];
   return { skill: 'timbre', label: 'Reconocer el instrumento por su timbre', title: `🎻 Timbre ${EQ('Timbre')}`,
-    steps: [{ type: 'listen', play: () => pnote({ f: pick([262, 330, 392]), t: x[0], d: 1.4 }), opts: set.map(s => s[1]), ans: 0,
+    steps: [{ type: 'listen', play: () => pnote({ f: pick([330, 392, 440]), t: x[0], d: 1.4 }), opts: set.map(s => s[1]), ans: 0,
       q: `Which instrument is it? ${EQ('¿Qué instrumento es?')}`, hints: ['Guitarra: pulsada, se apaga poco a poco. Piano: golpe y se apaga. Flauta: suave y limpia. Violín: brillante, con vibrato.'],
       reveal: `It was a <b>${x[0]}</b>. Its <b>timbre</b> tells us the source. ${EQ('El timbre nos dice qué produce el sonido.')}` }],
     sol: `A <b>${x[0]}</b>.` };
