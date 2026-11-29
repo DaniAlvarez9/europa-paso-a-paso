@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music · Sound · Estudia con Laura</title>
+<meta name="theme-color" content="#7a52c7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/matematicas/motor.css">
+<style>
+:root{--c0:#7a52c7}
+body{background:radial-gradient(circle at 12% 8%,#efe6fd 0,transparent 32%),radial-gradient(circle at 92% 30%,#e3f1fb 0,transparent 28%),radial-gradient(circle at 10% 80%,#fde7f0 0,transparent 26%),var(--paper);background-attachment:fixed}
+/* ayuda en español */
+.esb{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:5px 11px;border-radius:99px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 var(--line);font-weight:800;font-size:13.5px;color:var(--muted)}
+.esb.on{background:#fff5d6;border-color:#f1d77a;color:#7a5b00}
+.est{display:none;margin-top:8px;padding:9px 12px;border-radius:14px;background:#fffaf0;border:1px dashed #f1d77a;font-size:15.5px;line-height:1.45;color:#5b4a1f}
+.esb.on+.est{display:block}
+.demo .esb{display:flex;width:fit-content;margin:10px auto 0}.demo .est{text-align:left}
+.esq{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#fff;border:1px solid var(--line);font-size:14px;vertical-align:middle;margin-left:4px}
+.esq.on{background:#fff5d6}
+.esqt{display:none;font-weight:700;font-size:14.5px;color:#7a5b00;background:#fffaf0;border:1px dashed #f1d77a;border-radius:12px;padding:6px 10px;margin-top:6px}
+.esq.on+.esqt{display:block}
+/* sonido */
+.play{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:16px;background:var(--blk);color:#fff;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:18px;box-shadow:0 3px 0 color-mix(in srgb,var(--blk) 60%,black)}
+.play:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--blk) 60%,black)}
+.play.alt{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.play.on{animation:pulse .7s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.scope{display:block;width:100%;height:110px;background:#fff;border:2px solid var(--line);border-radius:16px;margin:10px 0 4px}
+.lis{text-align:center;margin:6px 0 4px}
+.lis .play{min-width:170px;justify-content:center}
+.wv{display:block;color:var(--blk)}
+.wbox{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 8px}
+.wcap{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:14px;text-align:center;margin-top:4px;line-height:1.15}
+.w3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.cmp{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:800;font-size:13px}
+.tag.reg{background:#dcf5e6;color:#1d7a46}.tag.irr{background:#fde2e2;color:#b3262b}
+.choices button .wv{width:120px;height:44px}
+.choices.wvc button{padding:8px;flex:1 1 40%}
+.choices.wvc button .wv{width:100%}
+/* cuerda que vibra */
+.str{display:block;width:100%;height:120px}
+/* partículas de aire */
+.air{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;overflow:hidden}
+.spk{font-size:38px;flex:none}
+.spk.on{animation:pulse .18s ease-in-out infinite}
+.parts{flex:1;display:grid;grid-template-columns:repeat(14,1fr);grid-template-rows:repeat(4,1fr);gap:8px 0;height:74px;align-items:center;justify-items:center}
+.parts i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--blk) 55%,white)}
+.air.on .parts i{animation:push 1s ease-in-out infinite;animation-delay:calc(var(--k) * -.08s)}
+@keyframes push{50%{transform:translateX(9px)}}
+.ear{font-size:30px;flex:none}
+/* glosario */
+.gl{width:100%;border-collapse:separate;border-spacing:0 6px}
+.gl td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 8px;font-size:16px}
+.gl td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px;font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:17px}
+.gl td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0;color:var(--muted);font-weight:700}
+.gl button{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--blk) 12%,white);font-size:14px;margin-right:6px}
+.flat{height:60px}
+.sndnote{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center;margin:10px 0 0}
+</style>
+</head>
+<body>
+<section id="home" class="screen on">
+  <a class="tohub" href="../../#musica">← Música</a>
+  <h1 id="htitle"></h1>
+  <div id="hguide"></div>
+  <div class="total"><span>⭐</span><div class="bar"><i id="totbar"></i></div><b id="tot">0</b></div>
+  <div class="path" id="path"></div>
+  <p class="sndnote">🔊 En este tema todo suena: sube el volumen. En iPhone, quita el modo silencio.</p>
+  <div class="foot"><button id="unlockAll">Abrir todos los bloques</button><button id="reset">Empezar de cero</button></div>
+</section>
+<section id="block" class="screen">
+  <div class="top"><button class="back" id="back" aria-label="Volver">←</button><div class="ttl"><h2 id="btitle"></h2><small id="bsub"></small></div></div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-m="learn">💡 Entiende</button>
+    <button class="tab" data-m="prac">✏️ Practica</button>
+    <button class="tab" data-m="reto">⭐ Reto<span class="st"></span></button>
+  </div>
+  <div class="body" id="body"></div>
+</section>
+<div class="overlay" id="over"><div class="sheet" id="sheet"></div></div>
+<script src="/shared/cuenta.js"></script>
+<script src="/matematicas/motor.js"></script>
+<script src="../audio.js"></script>
+<script src="contenido.js"></script>
+</body>
+</html>

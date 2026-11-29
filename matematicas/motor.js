@@ -27,7 +27,7 @@ const guide = (mood, html) => `<div class="guide">${MIC(mood)}<div class="bubble
 /* ---------- sonido, voz, confeti ---------- */
 let AC;
 function tone(ok, big) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const seq = big ? [660, 880, 1100] : ok ? [660, 880] : [330, 262]; seq.forEach((f, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = ok ? 'triangle' : 'sine'; o.frequency.value = f; g.gain.setValueAtTime(.0001, AC.currentTime + i * .1); g.gain.exponentialRampToValueAtTime(ok ? .14 : .08, AC.currentTime + i * .1 + .02); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + i * .1 + .18); o.connect(g).connect(AC.destination); o.start(AC.currentTime + i * .1); o.stop(AC.currentTime + i * .1 + .2) }) } catch (e) { } }
-function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .95; const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('es-ES')); if (v) u.voice = v; speechSynthesis.speak(u) } catch (e) { } }
+function speak(t, lang) { try { speechSynthesis.cancel(); const L = lang || (window.TEMA && window.TEMA.lang) || 'es-ES'; const u = new SpeechSynthesisUtterance(t); u.lang = L; u.rate = .95; const vs = speechSynthesis.getVoices(); const v = vs.find(v => v.lang && v.lang.replace('_', '-') === L) || vs.find(v => v.lang && v.lang.startsWith(L.slice(0, 2))); if (v) u.voice = v; speechSynthesis.speak(u) } catch (e) { } }
 function confetti() { const c = document.createElement('div'); c.className = 'confetti'; const cols = ['#e07a10', '#2f6fd6', '#7a52c7', '#119c8f', '#d9467a', '#2fa866']; for (let i = 0; i < 60; i++) { const e = document.createElement('i'); e.style.left = Math.random() * 100 + '%'; e.style.background = cols[i % 6]; e.style.animationDelay = Math.random() * .5 + 's'; e.style.animationDuration = 1.2 + Math.random() * .9 + 's'; c.appendChild(e) } document.body.appendChild(c); setTimeout(() => c.remove(), 2600) }
 
 /* ---------- notación ---------- */
@@ -344,7 +344,7 @@ function calcHint(s, k) {
 
 function startApp() {
 /* ---------- estado ---------- */
-const TM = window.TEMA; const KEY = TM.key; if (TM.htitle) document.getElementById('htitle').innerHTML = TM.htitle; document.title = TM.title + ' · Mates';
+const TM = window.TEMA; const KEY = TM.key; if (TM.htitle) document.getElementById('htitle').innerHTML = TM.htitle; document.title = TM.docTitle || (TM.title + ' · Mates');
 let S = { stars: {}, best: {}, seen: {}, lvl: {}, unlockAll: false, done: {} };
 try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)) } catch (e) { }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } Cuenta.save(TM.app, S) }
@@ -397,7 +397,7 @@ function learn(k) {
   $('#body').innerHTML = `${k === 0 && b.hello ? guide('happy', b.hello) : ''}<div class="slide"><h3>${c.t}<button class="say" title="Escuchar">🔊</button></h3>${c.html}<div class="demo"></div><div class="try"></div></div>
    <div class="nav"><button class="arrow" id="prev" ${k === 0 ? 'disabled' : ''}>‹</button><div class="dots">${L.map((_, j) => `<i class="${j === k ? 'on' : S.seen[b.id + '-' + j] ? 'seen' : ''}"></i>`).join('')}</div><button class="arrow" id="next" ${k === L.length - 1 ? 'disabled' : ''}>›</button></div>
    ${k === L.length - 1 ? `<button class="big" id="topr">¡A practicar! ✏️</button>` : ''}`;
-  $('.slide .say').onclick = () => speak(strip(c.t + '. ' + c.html));
+  $('.slide .say').onclick = () => speak(c.say || strip(c.t + '. ' + c.html));
   $('#prev').onclick = () => learn(k - 1); $('#next').onclick = () => learn(k + 1);
   if ($('#topr')) $('#topr').onclick = () => setMode('prac');
   if (c.demo) (DEMOS[c.demo.type] || DEMOS_EXT[c.demo.type])($('.slide .demo'), c.demo);
