@@ -60,6 +60,64 @@ body{background:radial-gradient(circle at 12% 8%,#efe6fd 0,transparent 32%),radi
 .gl button{width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--blk) 12%,white);font-size:14px;margin-right:6px}
 .flat{height:60px}
 .sndnote{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center;margin:10px 0 0}
+.rule{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font-family:Fredoka,Nunito,sans-serif;font-size:19px;font-weight:600;text-align:center;background:#fff;margin:8px 0}
+.gapl{display:inline-block;border-bottom:3px solid var(--blk);width:60px;margin:0 3px}
+.muted{color:var(--muted)}
+.rev{animation:pop .25s ease-out}
+/* control deslizante */
+.fqv{font-family:Fredoka,Nunito,sans-serif;font-size:24px;margin-bottom:4px}.fqv .tag{font-size:14px;vertical-align:middle}
+.fwv{background:#fff;border:2px solid var(--line);border-radius:14px;padding:4px 6px;margin-bottom:8px}
+.rng{width:100%;accent-color:var(--blk);height:34px}
+.rlab{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted);margin:-4px 2px 8px}
+.frow{display:flex;gap:8px;align-items:center;margin:6px 0}
+/* carrera */
+.race{display:grid;gap:8px;margin-bottom:10px}
+.lane{display:grid;grid-template-columns:86px 1fr 74px;gap:6px;align-items:center;font-size:14px}
+.trk{position:relative;height:30px;background:#fff;border:2px solid var(--line);border-radius:99px}
+.run{position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:20px;line-height:1}
+.lane .sp{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:13px;text-align:right}
+/* ambulancia */
+.road{position:relative;height:64px;background:linear-gradient(#fff 0 70%,#d9d2c3 70% 74%,#efe9dd 74%);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.amb{position:absolute;left:calc(100% - 40px);top:8px;font-size:34px;line-height:1}
+.me{position:absolute;left:50%;transform:translateX(-50%);top:4px;font-size:34px;line-height:1}
+/* oído */
+.cap{min-height:66px;margin:8px 0}
+.cen{font-weight:800;font-size:16px;line-height:1.35}
+.ces{font-size:13.5px;color:#7a5b00;font-weight:700;margin-top:3px}
+.ord{margin:4px 0 8px;padding-left:26px;min-height:6px}
+.ord li{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:16px;background:#e3f6ea;border:1px solid #b8e6c9;border-radius:10px;padding:4px 10px;margin:4px 0;animation:pop .2s ease-out}
+/* cualidades */
+.prow{display:flex;align-items:center;gap:8px;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}
+.prow small{color:var(--muted);font-weight:700}
+.pbtn{display:flex;gap:6px}.pbtn .play{padding:8px 14px;font-size:16px}
+.spt{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:16px}
+.spt td{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px 10px}
+.spt td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px}.spt td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0}
+.lim{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin:8px 0}
+.li{border-radius:14px;padding:8px 6px;text-align:center;font-size:26px;line-height:1.2}
+.li b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:14px;font-weight:600}.li small{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}
+.li.inf{background:#e4eefc}.li.aud{background:#dcf5e6}.li.ult{background:#fde7f0}
+/* figuras */
+.nvt{width:100%;border-collapse:collapse;font-size:15px}
+.nvt th{font-size:12px;color:var(--muted);text-align:left;padding:2px 4px}
+.nvt td{padding:2px 4px;border-top:1px solid var(--line)}.nvt td.bt{font-family:Fredoka,Nunito,sans-serif;font-size:20px;font-weight:600;text-align:center}
+.tree{display:flex;justify-content:center;gap:2px;border-bottom:1px dashed var(--line);padding:2px 0}
+.bar1{display:flex;align-items:center;gap:6px;justify-content:center;margin:4px 0}.bar1 svg{margin:0!important}
+.choices.rdc button,.choices.mdc button{flex:1 1 100%;padding:6px;display:flex;justify-content:center;background:#fff}
+.stf svg{margin:0 auto}
+.elg{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 2px}
+.elg span{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 4px;font-weight:800;font-size:14px}
+.elg i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#7a52c7;color:#fff;font-family:Fredoka,Nunito,sans-serif;font-size:12px}
+/* ukelele */
+.ukec{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 12px;box-shadow:0 2px 0 var(--line);margin-bottom:12px}
+.ukec summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}.ukec summary::-webkit-details-marker{display:none}
+.ukec summary>span{font-size:30px}.ukec summary div{flex:1}.ukec summary b{font-family:Fredoka,Nunito,sans-serif;font-size:19px;display:block}.ukec summary small{font-size:12.5px;color:var(--muted);font-weight:700}
+.ukec summary i{font-style:normal;font-size:22px;color:var(--muted);transition:transform .2s}.ukec[open] summary i{transform:rotate(90deg)}
+.ukg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.ukb{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 2px;display:flex;flex-direction:column;align-items:center}
+.ukb b{font-family:Fredoka,Nunito,sans-serif;font-size:18px}.ukb small{font-size:10.5px;color:var(--muted);font-weight:800}
+.ukec .play{background:var(--c0);box-shadow:0 3px 0 #553890}
+.ukb.on{border-color:var(--c0);background:#f3ecff;animation:jump .4s}
 </style>
 </head>
 <body>
@@ -85,6 +143,7 @@ body{background:radial-gradient(circle at 12% 8%,#efe6fd 0,transparent 32%),radi
 <script src="/shared/cuenta.js"></script>
 <script src="/matematicas/motor.js"></script>
 <script src="../audio.js"></script>
+<script src="graficos.js"></script>
 <script src="contenido.js"></script>
 </body>
 </html>

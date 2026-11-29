@@ -30,27 +30,29 @@ const HARM = {
   violin: [0, 1, .62, .45, .35, .28, .22, .18, .14, .1, .08],
   clarinet: [0, 1, 0, .55, 0, .35, 0, .2, 0, .1]
 };
-function note(f, d, t) {
-  const c = ctx(), t0 = c.currentTime + .02, g = c.createGain();
+function note(f, d, t, v, at) {
+  const c = ctx(), t0 = c.currentTime + .02 + (at || 0), g = c.createGain(), vol = v == null ? 1 : v;
   g.connect(OUT);
-  if (t === 'guitar') return pluck(f, d, g, t0);
+  if (t === 'guitar' || t === 'uke') return pluck(f, d, g, t0, vol, t === 'uke' ? .993 : .996);
+  if (t === 'click') { const o = keep(c.createOscillator()); o.frequency.value = f || 1500; o.type = 'square'; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.18 * vol, t0 + .002); g.gain.exponentialRampToValueAtTime(.0001, t0 + .05); o.connect(g); o.start(t0); o.stop(t0 + .06); return t0 + .06 }
+  if (t === 'wood') { const o = keep(c.createOscillator()); o.frequency.value = f || 800; o.type = 'sine'; g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5 * vol, t0 + .003); g.gain.setValueAtTime(.5 * vol, t0 + Math.max(.02, d - .06)); g.gain.exponentialRampToValueAtTime(.0001, t0 + d); o.connect(g); o.start(t0); o.stop(t0 + d + .02); return t0 + d }
   const o = keep(c.createOscillator());
   const h = HARM[t] || HARM.pure, real = new Float32Array(h.length), imag = Float32Array.from(h);
   o.setPeriodicWave(c.createPeriodicWave(real, imag));
   o.frequency.value = f;
   if (t === 'flute' || t === 'violin') { const l = keep(c.createOscillator()), lg = c.createGain(); l.frequency.value = t === 'flute' ? 5 : 6; lg.gain.value = f * .006; l.connect(lg).connect(o.frequency); l.start(t0); l.stop(t0 + d + .3) }
-  const peak = t === 'pure' ? .32 : .26;
+  const peak = (t === 'pure' ? .32 : .26) * vol;
   g.gain.setValueAtTime(.0001, t0);
   if (t === 'piano') { g.gain.exponentialRampToValueAtTime(peak, t0 + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + d) }
   else { g.gain.exponentialRampToValueAtTime(peak, t0 + (t === 'violin' ? .12 : t === 'flute' ? .08 : .03)); g.gain.setValueAtTime(peak, t0 + d - .15); g.gain.exponentialRampToValueAtTime(.0001, t0 + d) }
   o.connect(g); o.start(t0); o.stop(t0 + d + .05);
   return t0 + d;
 }
-function pluck(f, d, g, t0) { /* cuerda pulsada (Karplus-Strong) */
+function pluck(f, d, g, t0, vol, dec) { /* cuerda pulsada (Karplus-Strong) */
   const c = ctx(), sr = c.sampleRate, n = Math.round(sr * d), N = Math.round(sr / f), b = c.createBuffer(1, n, sr), x = b.getChannelData(0);
   for (let i = 0; i < N; i++) x[i] = Math.random() * 2 - 1;
-  for (let i = N; i < n; i++) x[i] = .996 * .5 * (x[i - N] + x[i - N + 1]);
-  const s = keep(c.createBufferSource()); s.buffer = b; g.gain.value = .45; s.connect(g); s.start(t0);
+  for (let i = N; i < n; i++) x[i] = (dec || .996) * .5 * (x[i - N] + x[i - N + 1]);
+  const s = keep(c.createBufferSource()); s.buffer = b; g.gain.value = .45 * (vol == null ? 1 : vol); s.connect(g); s.start(t0);
   return t0 + d;
 }
 
@@ -86,8 +88,41 @@ function play(snd) {
   const d = snd.d || 1.5;
   if (snd.k === 'note') note(snd.f || 262, d, snd.t || 'pure');
   else if (snd.k === 'noise') noise(snd.n || 'static', d);
-  else if (snd.k === 'seq') { /* varias notas seguidas: [{f,d,t}] */ let t = 0; snd.notes.forEach(n => { setTimeout(() => note(n.f, n.d, n.t || snd.t || 'piano'), t * 1000); t += n.d }); return new Promise(r => setTimeout(r, t * 1000 + 100)) }
+  else if (snd.k === 'seq') { /* notas seguidas: [{f, d, t?, v?, gap?}] · f:0 = silencio */ let t = 0; snd.notes.forEach(n => { if (n.f) note(n.f, n.len || n.d, n.t || snd.t || 'piano', n.v, t); t += n.d + (n.gap || 0) }); return new Promise(r => setTimeout(r, t * 1000 + 150)) }
+  else if (snd.k === 'doppler') return doppler(snd);
+  else if (snd.k === 'strum') { snd.f.forEach((f, i) => note(f, 2.2, 'uke', .8, i * .035)); return new Promise(r => setTimeout(r, 900)) }
   return new Promise(r => setTimeout(r, d * 1000 + 80));
+}
+
+/* ---------- tono continuo (para los controles deslizantes) ---------- */
+function hold(f, t, v) {
+  const c = ctx(); stop();
+  const o = c.createOscillator(), g = c.createGain(), h = HARM[t || 'pure'] || HARM.pure;
+  o.setPeriodicWave(c.createPeriodicWave(new Float32Array(h.length), Float32Array.from(h)));
+  o.frequency.value = f; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.3 * (v == null ? 1 : v), c.currentTime + .05);
+  o.connect(g).connect(OUT); o.start();
+  return {
+    freq: x => o.frequency.setTargetAtTime(x, c.currentTime, .03),
+    vol: x => g.gain.setTargetAtTime(Math.max(.0001, .3 * x), c.currentTime, .03),
+    stop: () => { try { g.gain.setTargetAtTime(.0001, c.currentTime, .04); o.stop(c.currentTime + .25) } catch (e) { } }
+  };
+}
+
+/* ---------- sirena que pasa (efecto Doppler) ---------- */
+function doppler(o) {
+  const c = ctx(), d = o.d || 4, t0 = c.currentTime + .03, dir = o.dir || 'pass', osc = keep(c.createOscillator()), g = c.createGain();
+  osc.type = 'triangle';
+  const N = Math.round(d / .05);
+  for (let i = 0; i <= N; i++) {
+    const x = i / N, tt = t0 + x * d;
+    const pos = dir === 'approach' ? x - 1 : dir === 'recede' ? x : 2 * x - 1;      /* -1 lejos (viene) · 0 delante · 1 lejos (se va) */
+    const k = 1 - .1 * Math.tanh(pos * 4), base = (Math.floor(x * d / .45) % 2) ? 600 : 760;
+    osc.frequency.setValueAtTime(base * k, tt);
+    g.gain.setValueAtTime(.05 + .3 / (1 + 7 * pos * pos), tt);
+  }
+  osc.connect(g).connect(OUT); osc.start(t0); osc.stop(t0 + d);
+  if (o.onPos) { const s0 = performance.now(); const fr = n => { const x = (n - s0) / (d * 1000); if (x > 1) return o.onPos(1); o.onPos(x); requestAnimationFrame(fr) }; requestAnimationFrame(fr) }
+  return new Promise(r => setTimeout(r, d * 1000 + 100));
 }
 
 /* ---------- osciloscopio en directo ---------- */
@@ -135,5 +170,5 @@ function wave(kind, o = {}) {
 /* ---------- pronunciación en inglés ---------- */
 function sayEN(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .9; const vs = speechSynthesis.getVoices(); const v = vs.find(v => v.lang && v.lang.replace('_', '-') === 'en-GB') || vs.find(v => v.lang && v.lang.startsWith('en')); if (v) u.voice = v; speechSynthesis.speak(u) } catch (e) { } }
 
-window.Aud = { ctx, play, stop, scope, wave, sayEN, note, noise };
+window.Aud = { ctx, play, stop, scope, wave, sayEN, note, noise, hold };
 })();
