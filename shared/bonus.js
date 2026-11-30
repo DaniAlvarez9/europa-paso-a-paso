@@ -133,14 +133,16 @@ function monster(o, mood) {
     crown: `<path d="M48 ${topY + 4}l4-20 9 11 9-15 9 15 9-11 4 20z" fill="#ffcf33" stroke="#c98f00" stroke-width="2"/><circle cx="70" cy="${topY - 13}" r="3" fill="#ff5d73"/>`,
     hat: `<path d="M44 ${topY + 8}L74 ${topY - 30}l22 38z" fill="#3b2b7a" stroke="#fff" stroke-width="2"/><path d="M73 ${topY - 12}l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#ffcf33"/>`,
     spikes: `<path d="M34 ${topY + 22}l6-16 8 10 8-16 7 14 7-16 7 16 7-14 8 16 8-10 6 16z" fill="${dk}"/>`,
-    leaf: `<path d="M70 ${topY + 2}c-2-14 8-22 20-22-2 12-8 20-20 22z" fill="#5cc86c" stroke="#2f8a3f" stroke-width="2"/>`
+    leaf: `<path d="M70 ${topY + 2}c-2-14 8-22 20-22-2 12-8 20-20 22z" fill="#5cc86c" stroke="#2f8a3f" stroke-width="2"/>`,
+    headphones: `<path d="M26 ${topY + 34}C24 ${topY - 26} 116 ${topY - 26} 114 ${topY + 34}" fill="none" stroke="#2a1f33" stroke-width="7" stroke-linecap="round"/><rect x="14" y="${topY + 24}" width="20" height="32" rx="9" fill="#ff5d73" stroke="#2a1f33" stroke-width="3"/><rect x="106" y="${topY + 24}" width="20" height="32" rx="9" fill="#ff5d73" stroke="#2a1f33" stroke-width="3"/>`
   }[o.top] || '';
   const arms = `<g class="bx-arm l"><ellipse cx="22" cy="84" rx="9" ry="14" fill="${c}" stroke="${dk}" stroke-width="2.5" transform="rotate(25 22 84)"/></g><g class="bx-arm r"><ellipse cx="118" cy="84" rx="9" ry="14" fill="${c}" stroke="${dk}" stroke-width="2.5" transform="rotate(-25 118 84)"/></g>`;
   const feet = `<ellipse cx="52" cy="124" rx="13" ry="7" fill="${dk}"/><ellipse cx="88" cy="124" rx="13" ry="7" fill="${dk}"/>`;
-  const belly = `<ellipse cx="70" cy="${o.shape === 'box' ? 108 : 106}" rx="24" ry="${o.shape === 'ghost' ? 10 : 14}" fill="${lt}" opacity=".95"/>`;
-  const sym = o.sym ? `<text x="70" y="${o.shape === 'box' ? 113 : 111}" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="${o.sym.length > 3 ? 11 : 15}" fill="${dk}">${esc(o.sym)}</text>` : '';
+  const belly = `<ellipse cx="70" cy="${o.shape === 'box' ? 113 : 112}" rx="23" ry="${o.shape === 'ghost' ? 9 : 11}" fill="${lt}" opacity=".95"/>`;
+  const sym = o.sym ? `<text x="70" y="${o.shape === 'box' ? 118 : 117}" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="${o.sym.length > 3 ? 11 : 15}" fill="${dk}">${esc(o.sym)}</text>` : '';
   const stars = mood === 'ko' ? `<g class="bx-dizzy"><text x="40" y="${topY - 2}" font-size="14">⭐</text><text x="86" y="${topY - 6}" font-size="12">💫</text></g>` : '';
-  return `<svg viewBox="0 0 140 140" class="bx-svg">${feet}${arms}${top}<path d="${shape}" fill="${c}" stroke="${dk}" stroke-width="3"/><path d="${shape}" fill="url(#bxg)" opacity=".25"/>${belly}${sym}${eyes}${blush}${mouth}${stars}<defs><radialGradient id="bxg" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>`;
+  const front = o.top === 'headphones';
+  return `<svg viewBox="0 0 140 140" class="bx-svg">${feet}${arms}${front ? '' : top}<path d="${shape}" fill="${c}" stroke="${dk}" stroke-width="3"/><path d="${shape}" fill="url(#bxg)" opacity=".25"/>${front ? top : ''}${belly}${sym}${eyes}${blush}${mouth}${stars}<defs><radialGradient id="bxg" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs></svg>`;
 }
 function chest(open) {
   return `<svg viewBox="0 0 160 140" class="bx-chest-svg">${open ? `<g class="bx-rays">${Array(10).fill(0).map((_, i) => `<path d="M80 70L${80 + 90 * Math.cos(i * Math.PI / 5)} ${70 + 90 * Math.sin(i * Math.PI / 5)}L${80 + 90 * Math.cos(i * Math.PI / 5 + .22)} ${70 + 90 * Math.sin(i * Math.PI / 5 + .22)}z" fill="#ffe680" opacity=".55"/>`).join('')}</g>` : ''}

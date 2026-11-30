@@ -665,7 +665,47 @@ function homeBind(el) {
 /* =====================================================================================
    Tema
    ===================================================================================== */
+/* =====================================================================================
+   Zona Bonus: jefes con lo que más le cuesta (resultados del 30 de noviembre)
+   ===================================================================================== */
+const BONUS = {
+  lang: 'en', trains: 'Trains', call: `Tap here to enter the <b>Bonus Zone</b>. ${EQ('Toca aquí para entrar en la Zona Bonus.')}`,
+  desc: 'Boss battles: speed of sound, the ear, properties and note values',
+  intro: `The <b>bosses</b> of what you find hardest live here. Every right answer takes away HP; right first time = <b>critical hit</b>! Defeat them to open their chest. They <b>come back</b> after a few days to check you remember. ${EQ('Aquí viven los jefes de lo que más te cuesta. Cada acierto les quita vida; si aciertas a la primera, ¡golpe crítico! Al derrotarlos se abre su cofre. Vuelven al cabo de unos días para ver si te acuerdas.')}`,
+  bosses: [
+    { id: 'mus-echo', name: 'Speedy Echo', sub: 'speed of sound, frequency and sound/noise/silence',
+      mon: { c: '#2f6fd6', shape: 'egg', eyes: 2, top: 'antenna', sym: '340' },
+      intro: `I am Speedy Echo! I travel through air, water and steel… but never through a vacuum. Catch me! ${EQ('¡Soy Speedy Echo! Viajo por el aire, el agua y el acero… pero nunca por el vacío. ¡Atrápame!')}`,
+      taunts: [`Air 340, water 1,400, steel 5,000… and vacuum? Zero! ${EQ('Aire 340, agua 1.400, acero 5.000… ¿y el vacío? ¡Cero!')}`, `I go fastest in <b>steel</b>! ${EQ('¡Voy más rápido por el acero!')}`, `High frequency = high sound. Low frequency = low sound. ${EQ('Alta frecuencia = sonido agudo. Baja frecuencia = grave.')}`, `Noise has an irregular wave; a musical sound, a regular one. ${EQ('El ruido tiene una onda irregular; el sonido musical, regular.')}`],
+      ouch: ['Ouch!', 'Too fast for me!', 'No way!', 'You caught me!'],
+      friend: `Okay, okay… you are faster than sound! Now I am your echo. ${EQ('Vale, vale… ¡eres más rápida que el sonido! Ahora soy tu eco.')}`,
+      skills: [{ k: 'speed', w: 3, f: exSpeed }, { k: 'hz', w: 1.5, f: exHz }, { k: 'gap1', w: 1.5, f: () => gapEx(GAP1, 'gap', 'Completar las frases: sonido, ruido y silencio') }, { k: 'tf1', w: 1.5, f: () => tfEx(TF1, 'tf', 'True or false: sonido, ruido y silencio', H1) }, { k: 'higher', w: 1, f: exHigher }] },
+    { id: 'mus-earwig', name: 'Earwig', sub: 'the way we hear: the parts of the ear in order',
+      mon: { c: '#e07a10', shape: 'blob', eyes: 1, top: 'ears', sym: '👂' },
+      intro: `I am Earwig and I live inside your ear! Do you know the way the sound travels to your brain? ${EQ('¡Soy Earwig y vivo dentro de tu oído! ¿Sabes el camino que hace el sonido hasta el cerebro?')}`,
+      taunts: [`Air → pinna → ear canal → eardrum → hammer, anvil, stirrup → membrane → cochlea → brain! ${EQ('Aire → pabellón → conducto → tímpano → martillo, yunque, estribo → membrana → cóclea → cerebro.')}`, `The eardrum vibrates first, then the three little bones. ${EQ('Primero vibra el tímpano y luego los tres huesecillos.')}`, `The cochlea turns vibrations into electrical impulses. ${EQ('La cóclea convierte las vibraciones en impulsos eléctricos.')}`, `Hammer, anvil, stirrup: in that order! ${EQ('Martillo, yunque y estribo: ¡en ese orden!')}`],
+      ouch: ['Ouch, my eardrum!', 'Too loud!', 'You know my secrets!', 'Ow!'],
+      friend: `You know every corner of the ear! I will move out… to a nice cosy cochlea. ${EQ('¡Conoces cada rincón del oído! Me mudo… a una cóclea muy cómoda.')}`,
+      skills: [{ k: 'earorder', w: 3, f: exEarOrder }, { k: 'earfn', w: 2.5, f: () => qEx(Q3, 'earfn', 'Qué hace cada parte del oído', `🧠 How we hear ${EQ('Cómo oímos')}`) }, { k: 'earlabel', w: 2, f: exEarLabel }, { k: 'earnext', w: 1.5, f: exEarNext }, { k: 'tf3', w: 1, f: () => tfEx(TF3, 'tf3', 'True or false: cómo oímos', 'Camino: air → outer ear → ear canal → eardrum → hammer, anvil, stirrup → membrane → cochlea → brain.') }] },
+    { id: 'mus-captain', name: 'Captain Timbre', sub: 'the 4 properties of sound: units and meaning',
+      mon: { c: '#119c8f', shape: 'ghost', eyes: 2, top: 'horns', sym: 'Hz·dB' },
+      intro: `I am Captain Timbre, master of pitch, duration, intensity and timbre. Do you know their units? ${EQ('Soy el Capitán Timbre, señor de la altura, la duración, la intensidad y el timbre. ¿Sabes sus unidades?')}`,
+      taunts: [`Pitch → hertz (Hz). Intensity → decibels (dB). ${EQ('Altura → hercios (Hz). Intensidad → decibelios (dB).')}`, `Duration is measured in seconds, and in music we write it with note values. ${EQ('La duración se mide en segundos y en música se escribe con figuras.')}`, `Timbre tells you <b>who</b> is playing: a flute or a violin? ${EQ('El timbre te dice quién suena: ¿flauta o violín?')}`, `We hear from 20 to 20,000 Hz. Below: infrasound. Above: ultrasound. ${EQ('Oímos de 20 a 20.000 Hz. Por debajo: infrasonidos. Por encima: ultrasonidos.')}`],
+      ouch: ['Ouch!', 'That was loud!', 'My eardrums!', 'Good ear!'],
+      friend: `You have a captain's ear! Now you are the captain of the four properties. ${EQ('¡Tienes oído de capitana! Ahora mandas tú en las cuatro cualidades.')}`,
+      skills: [{ k: 'props', w: 2.5, f: () => qEx(Q4, 'props', 'Las 4 cualidades: unidades y definiciones', `🎚️ Properties of sound ${EQ('Cualidades del sonido')}`) }, { k: 'changed', w: 1.5, f: exChanged }, { k: 'timbre', w: 1.5, f: exTimbre }, { k: 'tf4', w: 1.5, f: () => tfEx(TF4, 'tf4', 'True or false: cualidades del sonido', 'Pitch (Hz) · duration (sec.) · intensity (dB) · timbre (tone colour). Oímos de 20 a 20.000 Hz.') }] },
+    { id: 'mus-dj', name: 'DJ Crotchet', sub: 'note values, bars and listening to Do, Mi and Sol',
+      mon: { c: '#7a52c7', shape: 'wide', eyes: 2, top: 'headphones', sym: '♩ ♪' },
+      intro: `Yo! I am DJ Crotchet. Whole, half, quarter, eighth… can you follow my beat? ${EQ('¡Hola! Soy DJ Crotchet. Redonda, blanca, negra, corchea… ¿sigues mi ritmo?')}`,
+      taunts: [`Whole 4 · half 2 · quarter 1 · eighth ½. ${EQ('Redonda 4 · blanca 2 · negra 1 · corchea ½.')}`, `Two quarters make a half. Two eighths make a quarter. ${EQ('Dos negras son una blanca. Dos corcheas son una negra.')}`, `A 4/4 bar has 4 beats. A 3/4 bar has 3. Count them! ${EQ('Un compás de 4/4 tiene 4 pulsos; uno de 3/4, 3. ¡Cuéntalos!')}`, `Do is the lowest, Sol the highest, Mi in the middle. ${EQ('Do es la más grave, Sol la más aguda y Mi está en medio.')}`],
+      ouch: ['Scratch!', 'You broke my record!', 'Nice beat!', 'Ouch, off the beat!'],
+      friend: `Drop the mic… you win! You can be the DJ now. 🎧 ${EQ('¡Me rindo! Ahora la DJ eres tú.')}`,
+      skills: [{ k: 'nvmath', w: 2.5, f: exNvMath }, { k: 'nvbar', w: 2.5, f: exNvBar }, { k: 'nvname', w: 2, f: exNvName }, { k: 'nvbeats', w: 1.5, f: exNvBeats }, { k: 'noteid', w: 2, f: () => exNoteId() }, { k: 'updown', w: 1, f: () => exUpDown() }, { k: 'md', w: 1.5, f: exMD }] }
+  ]
+};
+
 window.TEMA = {
+  bonus: BONUS,
   app: 'mus-son', key: 'laura-mus-son-v1', title: 'Sound', docTitle: 'Music · Sound', lang: 'en-GB',
   htitle: 'Music · <span>Sound</span>', homeExtra, homeBind,
   hello: '¡Hola, Laura! 🎶 Este tema es de Música <b>en inglés</b>, como en clase. Las explicaciones están en inglés, pero siempre tienes el botón <b>🇪🇸</b> por si algo no se entiende. Y lo mejor: aquí <b>todo suena</b>, ¡sube el volumen! 🔊',
