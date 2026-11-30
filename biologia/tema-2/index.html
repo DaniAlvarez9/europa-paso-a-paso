@@ -245,6 +245,7 @@ b{font-weight:800}
 @media (min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="/shared/bonus.css">
 </head>
 <body>
 
@@ -287,6 +288,7 @@ b{font-weight:800}
   <div class="cap">Apuntes de la pizarra · toca 🔍 para ampliar</div></div>
 
 <script src="/shared/cuenta.js"></script>
+<script src="/shared/bonus.js"></script>
 <script src="contenido.js"></script>
 <script>
 /* ---------- Micro, el guía ---------- */
@@ -474,9 +476,11 @@ function renderHome(){
     return `<div class="stop ${r?'r':''} ${u?'':'locked'} ${i===curI?'cur':''}" data-i="${i}">
       <button class="node" style="--c:var(${b.c});--p:${p}" aria-label="${b.name}">${IC[b.final?'trophy':b.ic]}${u?(p===100?'<span class="lk">✅</span>':''):'<span class="lk">🔒</span>'}</button>
       ${i===curI&&n>0?`<div class="here">${MIC('happy')}</div>`:''}
-      <div class="plabel"><h3>${b.final?'🏁 ':(i+1)+'. '}${b.name}</h3><p>${b.desc}</p>${st}</div></div>`}).join('');
+      <div class="plabel"><h3>${b.final?'🏁 ':(i+1)+'. '}${b.name}</h3><p>${b.desc}</p>${st}</div></div>`}).join('')+bonusStop(BLOCKS.length);
+  bonusBanner();
   requestAnimationFrame(drawTrail);
   document.querySelectorAll('.stop').forEach(el=>el.onclick=()=>{
+    if(el.dataset.i==='bonus')return openBonus();
     const i=+el.dataset.i,b=BLOCKS[i];
     if(!unlocked(i))return msgSheet('think','Bloque cerrado',b.final?'Completa los 5 bloques (las dos estrellas de cada uno) para abrir el Desafío.':'Consigue las dos estrellas del bloque anterior para abrirlo.');
     if(b.final)return openFinal();
@@ -511,7 +515,7 @@ document.querySelector('#album .guide').innerHTML=document.querySelector('#album
 
 /* ---------- bloque ---------- */
 let CUR=0,MODE='learn';
-function openBlock(i,mode){CUR=i;const b=BLOCKS[i];Cuenta.ev('block',{b:b.id});
+function openBlock(i,mode){BVIEW=null;CUR=i;const b=BLOCKS[i];Cuenta.ev('block',{b:b.id});
   document.documentElement.style.setProperty('--blk',cssv(b.c));
   $('#btitle').textContent=(i+1)+'. '+b.name;$('#bsub').textContent=b.desc;
   $('#tabs').style.display='';show('block');setMode(mode)}
@@ -521,7 +525,7 @@ function setMode(m){MODE=m;const b=BLOCKS[CUR];Cuenta.ev('mode',{b:b.id,m});
   $('#body').scrollTop=0;
   if(m==='learn')learn(0);else startQuiz(m)}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setMode(t.dataset.m));
-$('#back').onclick=()=>{if(Q&&Q.kind==='final'&&Q.live&&!confirm('¿Salir del Desafío? Perderás esta partida.'))return;Q=null;show('home');renderHome()};
+$('#back').onclick=()=>{if(BVIEW==='fight'){if(!confirm(Bonus.T.leave))return;return openBonus()}if(BVIEW==='done')return openBonus();if(Q&&Q.kind==='final'&&Q.live&&!confirm('¿Salir del Desafío? Perderás esta partida.'))return;BVIEW=null;Q=null;show('home');renderHome()};
 
 /* aprender */
 function learn(k){const b=BLOCKS[CUR],L=b.learn,c=L[k];
@@ -647,7 +651,7 @@ function finish(){
 }
 
 /* ---------- Desafío final ---------- */
-function openFinal(){CUR=BLOCKS.length-1;const b=BLOCKS[CUR];
+function openFinal(){BVIEW=null;CUR=BLOCKS.length-1;const b=BLOCKS[CUR];
   document.documentElement.style.setProperty('--blk',cssv(b.c));
   $('#btitle').textContent='🏁 '+b.name;$('#bsub').textContent=b.desc;$('#tabs').style.display='none';show('block');Q=null;
   $('#body').innerHTML=`<div class="intro">${MIC('wow')}<h2>¡El Desafío del tema!</h2>
@@ -674,6 +678,58 @@ function finishFinal(){Q.live=false;const won=Q.lives>0,first=!has('final','run'
   $('#f1').onclick=()=>{closeSheet();startFinal()};
   $('#f2').onclick=()=>{closeSheet();Q=null;show('home');renderHome()}}
 
+/* ---------- Zona Bonus: jefes de repaso con lo que más le cuesta (resultados del 22 al 30 de noviembre) ---------- */
+const WEAK={b1:['Plasmodium','Las bacterias son pluricelulares','¿Cómo es la célula de las bacterias','¿Por qué los hongos no son plantas','¿Cómo se alimentan las algas','La pared celular de los hongos es de','Las algas pueden ser unicelulares o'],
+  b2:['Bacterias del suelo','Produce insulina','Bacteria fotosintética','Flora intestinal','La flora intestinal está formada por','Una bacteria aerobia','Hay bacterias que viven en ambientes','¿Qué forma tiene esta bacteria','¿Cuál de estas NO es una utilidad de'],
+  b3:['La reproducción sexual de los protoz','Indica dos protozoos que provocan en','¿Cómo se mueve este protozoo','Todos los protozoos son heterótrofos']};
+const itemSkills=bid=>{const b=BLOCKS.find(x=>x.id===bid);return ['sort','exam'].flatMap(t=>asItems(b,t)).map(it=>{const l=label(it).replace('…','');return {k:it.uid,w:(WEAK[bid]||[]).some(s=>l.startsWith(s)||s.startsWith(l))?3:1,f:()=>it}})};
+const BOSSES=[
+  {id:'bio-ameba',name:'Ameba Escurridiza',sub:'los protozoos: cómo se mueven, cómo se alimentan y qué enfermedades causan',mon:{c:'#7a52c7',shape:'ghost',eyes:2,sym:'~'},
+   intro:'¡Soy la Ameba Escurridiza! Me muevo con mis «falsos pies» y me escapo de todo. ¿Sabes cómo se mueve cada protozoo?',
+   taunts:['Cilios: pelillos cortos y numerosos. Flagelo: un látigo largo. Pseudópodos: «falsos pies».','Los esporozoos, como Plasmodium y Toxoplasma, no se mueven… ¡y causan enfermedades!','Plasmodium produce la malaria y Toxoplasma, la toxoplasmosis.','Todos los protozoos son heterótrofos: ninguno fabrica su alimento.','La reproducción sexual es por gametos.'],
+   friend:'¡Me has pillado! Ya sabes cómo se mueve cada protozoo. 💜',skills:itemSkills('b3')},
+  {id:'bio-bacilo',name:'Bacilo Bribón',sub:'las bacterias: formas, respiración, nutrición y utilidades',mon:{c:'#3c9a3c',shape:'egg',eyes:2,top:'antenna',sym:'🦠'},
+   intro:'Soy el Bacilo Bribón, con forma de bastón. Hay bacterias buenas y malas… ¿sabes distinguirlas?',
+   taunts:['La flora intestinal son bacterias simbióticas: nos beneficiamos ellas y nosotros.','Una bacteria aerobia necesita oxígeno para vivir.','Coco = esfera, bacilo = bastón, vibrio = coma, espirilo = espiral.','Hay bacterias que ayudan a fabricar queso, yogur o insulina.','Hay bacterias que viven en ambientes extremos de temperatura, pH o sal.'],
+   friend:'¡Vale, me rindo! Ahora soy una bacteria buena de tu flora intestinal. 😇',skills:itemSkills('b2')},
+  {id:'bio-reina',name:'Reina Microbia',sub:'los microorganismos y sus reinos: bacterias, protozoos, algas y hongos',mon:{c:'#d9467a',shape:'blob',eyes:3,top:'crown',sym:'Mo·Pro·Fu'},
+   intro:'Soy la Reina Microbia y mando sobre todos los reinos de microorganismos. ¿Sabes quién es quién?',
+   taunts:['Las bacterias son unicelulares y su célula es procariota: no tiene núcleo.','Los hongos no son plantas: no tienen clorofila y su pared es de quitina.','Las algas son autótrofas: hacen la fotosíntesis.','Las algas pueden ser unicelulares o pluricelulares.','Mo-Pro-Fu: Monera, Protoctista y Fungi.'],
+   friend:'¡Te cedo mi corona! Ya conoces todos mis reinos. 👑',skills:itemSkills('b1')}
+];
+let BVIEW=null;
+function bonusAsk(host,e,lvl,done){const it=e.f(),fin=(ok,extra)=>{const why=it.t==='sort'?it.x[4]:it.x[2];tone(ok);
+    host.insertAdjacentHTML('beforeend',`<div class="fb ${ok?'okk':'no'}">${MIC(ok?'happy':'oops')}<div class="t"><strong>${ok?pick(OK_MSG):pick(NO_MSG)}</strong>${extra?extra+'<br>':''}${why}</div></div>`);
+    done({perfect:ok,ok,errs:ok?0:1,hints:0,revealed:false,label:label(it)})};
+  const B=BLOCKS.find(x=>x.id===it.b),tag=`<div style="font-size:12px;font-weight:800;color:${cssv(B.c)};margin-bottom:4px">${B.name}</div>`;
+  if(it.t==='sort'){const [n,d,set,,,ex]=it.x,SET=SETS[set],ks=Object.keys(SET.opts);
+    const shown=ex&&ex.fig?`<div class="ifig">${icon(ex.fig)}</div>`:`<div class="name">${n}</div>${d?`<div class="desc">${d}</div>`:''}`;
+    host.innerHTML=`<div class="qbox">${tag}<div class="qtext" style="text-align:center;font-size:16px;color:var(--muted)">${SET.q}</div><div class="item">${shown}</div></div>
+      <div class="bins ${ks.length===3?'n3':''}">${ks.map(k=>{const g=SET.opts[k];const vis=g.ic?IC[g.ic]:g.fig?icon(g.fig):`<span class="e">${g.e}</span>`;return `<button class="bin" data-k="${k}">${vis}${g.n}<small>${g.s}</small></button>`}).join('')}</div>`;
+    host.querySelectorAll('.bin').forEach(el=>el.onclick=()=>{const g=it.x[3],ok=el.dataset.k===g;host.querySelectorAll('.bin').forEach(b=>{b.disabled=true;if(b.dataset.k===g)b.classList.add('ok');else if(b===el)b.classList.add('bad');else b.classList.add('dim')});fin(ok)});return}
+  const [q,opts,,ex={}]=it.x;
+  if(ex.order){host.innerHTML=`<div class="qbox">${tag}<div class="qtext">🔢 ${q}</div><div style="font-size:13px;color:var(--muted);font-weight:700;margin-top:4px">Toca los pasos en orden.</div></div>
+      <div class="slots">${opts.map((_,i)=>`<div class="slot" data-s="${i}"><b>${i+1}</b><span></span></div>`).join('')}</div>
+      <div class="opts">${shuffle(opts.map((o,i)=>[o,i])).map(([o,i])=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    const seq=[];host.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{const s=host.querySelector(`.slot[data-s="${seq.length}"]`);s.classList.add('full');s.querySelector('span').textContent=el.textContent;seq.push(+el.dataset.i);el.classList.add('used');el.disabled=true;
+      if(seq.length===opts.length){const ok=seq.every((v,i)=>v===i);host.querySelectorAll('.slot').forEach((sl,i)=>sl.classList.add(seq[i]===i?'ok':'bad'));fin(ok,ok?'':`El orden es: ${opts.map((o,i)=>`<b>${i+1}.</b> ${o}`).join(' · ')}.`)}});return}
+  const order=ex.vf?[0,1].sort((a,b)=>opts[a]==='Verdadero'?-1:1):shuffle(opts.map((o,i)=>i));
+  host.innerHTML=`<div class="qbox">${tag}<div class="qtext">${ex.fig?'🕵️ ¿Quién soy? ':''}${ex.vf?'¿Verdadero o falso?<br><span style="font-size:19px;font-weight:600">'+q+'</span>':q}</div>${ex.fig?`<div class="qfig">${icon(ex.fig)}</div>`:''}</div>
+    <div class="opts ${ex.vf?'vf':''}">${order.map(i=>`<button class="opt" data-i="${i}">${opts[i]}</button>`).join('')}</div>`;
+  host.querySelectorAll('.opt').forEach(el=>el.onclick=()=>{const ok=el.dataset.i==='0';host.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.i==='0')b.classList.add('ok');else if(b===el)b.classList.add('bad');else b.classList.add('dim')});fin(ok)})}
+function bonusStop(i){const sm=Bonus.summary(S,BOSSES);
+  return `<div class="stop bonus ${i%2?'r':''}" data-i="bonus"><button class="node" style="--c:#e0a800;--p:100" aria-label="Zona Bonus"><span class="ni">🎁</span>${sm.pending?`<span class="lk bxn">${sm.pending}</span>`:'<span class="lk">✓</span>'}</button>
+    <div class="plabel"><h3>Zona Bonus</h3><p>Jefes de repaso: protozoos, bacterias y reinos</p><div class="stars"><span class="${sm.pending?'got':''}">${sm.text}</span></div></div></div>`}
+function bonusBanner(){let el=$('#bxban');if(!el){el=document.createElement('div');el.id='bxban';$('#path').before(el)}const sm=Bonus.summary(S,BOSSES);
+  el.innerHTML=sm.pending?`<button class="bx-banner"><span class="e">🎁</span><span>${sm.text} Toca aquí para entrar en la <b>Zona Bonus</b>.</span><span class="go">›</span></button>`:'';const bt=el.querySelector('button');if(bt)bt.onclick=openBonus}
+function openBonus(){BVIEW='zone';Q=null;document.documentElement.style.setProperty('--blk','#d49a00');
+  $('#btitle').textContent='🎁 Zona Bonus';$('#bsub').textContent='Microorganismos';$('#tabs').style.display='none';show('block');$('#body').scrollTop=0;Cuenta.ev('block',{b:'bonus'});
+  Bonus.zone($('#body'),{S,bosses:BOSSES,save,onFight:fightBoss})}
+function fightBoss(boss){BVIEW='fight';$('#body').scrollTop=0;$('#btitle').textContent='⚔️ '+boss.name;$('#bsub').textContent='Entrena: '+boss.sub;
+  Bonus.fight($('#body'),{S,boss,save,hp:180,live:v=>{BVIEW=v?'fight':'done'},ask:bonusAsk,onExit:w=>{if(w==='zone')openBonus();else{BVIEW=null;show('home');renderHome()}}})}
+function deepLink(){const h=decodeURIComponent(location.hash||'');if(!h.startsWith('#bonus'))return;try{history.replaceState(null,'',location.pathname)}catch(e){}const id=h.split('=')[1],b=BOSSES.find(x=>x.id===id);openBonus();if(b)fightBoss(b)}
+window.__test={get S(){return S},BOSSES,openBonus,fightBoss};
+
 function sheet(h){$('#sheet').innerHTML=h;$('#over').classList.add('on')}
 function closeSheet(){$('#over').classList.remove('on')}
 $('#over').onclick=e=>{if(e.target.id==='over')closeSheet()};
@@ -682,7 +738,7 @@ renderHome();
 (async()=>{const me=await Cuenta.gate();
   if(me){S=Object.assign({stars:{},best:{},seen:{},unlockAll:false,cards:{},hi:0},await Cuenta.load('bio-t2',S));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   document.querySelector('#home .foot').style.display=(!me||me.tutor)?'':'none';
-  renderHome()})();
+  renderHome();deepLink()})();
 </script>
 </body>
 </html>

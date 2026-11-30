@@ -36,7 +36,26 @@ h1 span{color:var(--c,var(--geo))}
 .back{display:inline-block;font-weight:800;font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin-bottom:8px}
 .tnum{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:#fff;font-family:Fredoka;font-weight:700;font-size:24px;background:var(--c)}
 .foot{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted);font-weight:700}
+.mis{background:linear-gradient(160deg,#fffdf3,#fff0bd);border:2px solid #f3cf5a;border-radius:24px;padding:14px;margin:0 0 18px;box-shadow:0 4px 0 #e8c24a}
+.mhead{display:flex;align-items:center;gap:12px}
+.mchest{width:78px;flex:none}
+.mchest.mgo{animation:bxbob 1.8s ease-in-out infinite;cursor:pointer}
+.mhead h2{margin:0;font-size:21px;line-height:1.1}
+.mhead p{margin:4px 0 0;font-size:14px;font-weight:700;color:#5a4300;line-height:1.35}
+.mdots{display:flex;gap:6px;margin-top:7px}
+.mdots i{width:26px;height:26px;border-radius:50%;background:#fff;border:2px dashed #e0b840;display:grid;place-items:center;font-style:normal;font-size:14px}
+.mdots i.on{background:#ffcf33;border:2px solid #c98f00}
+.mlist{display:grid;gap:8px;margin-top:12px}
+.mb{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid color-mix(in srgb,var(--mc) 35%,#e7e0d2);border-radius:18px;padding:5px 10px 5px 6px;box-shadow:0 3px 0 color-mix(in srgb,var(--mc) 30%,#d8d0c0)}
+.mb .mm{width:54px;height:54px;flex:none}
+.mb .mm .bx-svg{animation:bxbob 2.2s ease-in-out infinite}
+.mb .mi{flex:1;min-width:0}.mb b{display:block;font-family:Fredoka,Nunito,sans-serif;font-size:17px;font-weight:600}
+.mb small{font-weight:700;color:var(--muted);font-size:12.5px}
+.mb .mg{font-family:Fredoka,Nunito,sans-serif;font-weight:600;font-size:13.5px;background:var(--mc);color:#fff;border-radius:12px;padding:7px 10px}
+.mtot{margin:10px 2px 0;font-size:13px;font-weight:800;color:#7a5d00}
+.bxb{flex:none;background:#e0484d;color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:3px 8px;margin-left:-4px;animation:bxpulse 1.6s ease-in-out infinite}
 </style>
+<link rel="stylesheet" href="/shared/bonus.css">
 </head>
 <body>
 
@@ -44,6 +63,7 @@ h1 span{color:var(--c,var(--geo))}
   <p class="hello" id="hello">¡Hola! 👋</p>
   <h1>¿Qué <span>estudiamos</span> hoy?</h1>
   <p class="sub">Elige una materia y después el tema que quieras repasar.</p>
+  <div id="mision"></div>
   <div class="list" id="materias"></div>
   <p class="foot">Hecho con cariño por el tío Dani<br><button id="who" style="text-decoration:underline;color:var(--muted);font-weight:700;font-size:12.5px;margin-top:8px;display:none"></button></p>
 </section>
@@ -56,6 +76,8 @@ h1 span{color:var(--c,var(--geo))}
 </section>
 
 <script src="/shared/cuenta.js"></script>
+<script src="/shared/bonus.js"></script>
+<script src="/shared/bonus-registro.js"></script>
 <script>
 const ICON={
 geo:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#cfe3f7" stroke="#fff" stroke-width="3"/><path d="M17 22c5-3 9 1 13-1s4 6 9 6 4 7-1 9-6 8-11 6-4-6-8-7-6-9-2-14z" fill="#5cb85c"/><path d="M41 15c3 1 6 4 7 7-3 1-6-1-7-3z" fill="#5cb85c"/><circle cx="32" cy="32" r="24" fill="none" stroke="#2f6fd6" stroke-width="2.5"/></svg>`,
@@ -64,7 +86,8 @@ mat:`<svg viewBox="0 0 64 64"><rect x="10" y="10" width="44" height="44" rx="12"
 mus:`<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ece3fb"/><path d="M27 42V18l18-4v24" fill="none" stroke="#7a52c7" stroke-width="4" stroke-linejoin="round"/><ellipse cx="22" cy="43" rx="6.5" ry="5" fill="#7a52c7"/><ellipse cx="40" cy="39" rx="6.5" ry="5" fill="#7a52c7"/><path d="M50 22q4 4 0 8M53 18q7 8 0 16" fill="none" stroke="#d9467a" stroke-width="2.5" stroke-linecap="round"/></svg>`
 };
 const REMOTE={};
-const read=k=>{let l=null;try{l=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}const r=REMOTE[k];if(!r)return l;if(!l)return r;const out={...l};for(const f of ['best','stars'])out[f]={...(r[f]||{}),...(l[f]||{})};return out};
+const MERGE=(a,b)=>{if(a==null)return b;if(b==null)return a;if(typeof a==='number'&&typeof b==='number')return Math.max(a,b);if(Array.isArray(a)&&Array.isArray(b))return [...new Set([...a,...b])];if(typeof a==='object'&&typeof b==='object'){const o={...a};for(const k in b)o[k]=MERGE(a[k],b[k]);return o}return b};
+const read=k=>{let l=null;try{l=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}const r=REMOTE[k];if(!r)return l;if(!l)return r;const out={...l};for(const f of ['best','stars'])out[f]={...(r[f]||{}),...(l[f]||{})};out.bonus=MERGE(l.bonus,r.bonus);return out};
 function europaStars(){const S=read('laura-europa-v1');if(!S)return 0;let n=0;
   for(let b=0;b<5;b++)for(const m of['find','cap'])if((S.best&&S.best[b+'-'+m]||0)>=.75)n++;return n}
 function bioStars(key,total){const S=read(key);if(!S||!S.stars)return 0;return Object.values(S.stars).filter(Boolean).length}
@@ -83,6 +106,30 @@ const MATERIAS=[
   temas:[{n:'🔊',name:'Sound',desc:'Sonido, ondas, el oído, cualidades, figuras y dictados · en inglés con ayuda en español',href:'musica/sonido/',stars:()=>bioStars('laura-mus-son-v1'),total:7}]}
 ];
 
+
+/* ---------- misión bonus de hoy: jefes de repaso de todas las materias ---------- */
+const GOAL=3;
+function seeded(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%10000)/10000}}
+function bonusData(){const now=Date.now(),today=Bonus.dayKey(now),all=[],days={};
+  (window.BONUS_REG||[]).forEach(t=>{const S=read(t.key)||{},B=S.bonus||{},W=B.w||{};Object.entries(B.days||{}).forEach(([d,n])=>days[d]=(days[d]||0)+n);
+    t.bosses.forEach(b=>{const w=W[b.id];all.push({...b,t,w,ready:!w||!w.wins||now>=(w.next||0)})})});
+  const todayN=days[today]||0;let streak=0;const d=new Date();if(todayN<GOAL)d.setDate(d.getDate()-1);
+  for(let g=0;g<400;g++){if((days[Bonus.dayKey(d.getTime())]||0)>=GOAL){streak++;d.setDate(d.getDate()-1)}else break}
+  const rnd=seeded(today),ready=all.filter(b=>b.ready).map(b=>({b,s:(b.w&&b.w.wins?1:2)+(b.t.materia==='Matemáticas'?.5:0)+rnd()})).sort((x,y)=>y.s-x.s).map(x=>x.b);
+  const picks=[],used=new Set();ready.forEach(b=>{if(picks.length<GOAL&&!used.has(b.t.materia)){picks.push(b);used.add(b.t.materia)}});ready.forEach(b=>{if(picks.length<GOAL&&!picks.includes(b))picks.push(b)});
+  return {all,ready,picks,todayN,streak,today}}
+function pendingOf(filter){try{return bonusData().ready.filter(filter).length}catch(e){return 0}}
+function renderMision(){const el=document.getElementById('mision');if(!window.Bonus||!window.BONUS_REG){el.innerHTML='';return}
+  const D=bonusData(),done=D.todayN>=GOAL,ok='estudia:mision:'+D.today,opened=(()=>{try{return localStorage.getItem(ok)==='1'}catch(e){return false}})();
+  const byMat={};D.ready.forEach(b=>byMat[b.t.materia]=(byMat[b.t.materia]||0)+1);
+  const msg=done?(opened?`¡Misión cumplida! Hoy has derrotado <b>${D.todayN} jefes</b>. 🏆`:'¡Misión cumplida! <b>Toca el cofre</b> para abrirlo. 🎉'):`Derrota <b>${GOAL} jefes</b> de repaso hoy y abre el cofre del día.`;
+  el.innerHTML=`<div class="mis"><div class="mhead"><div class="mchest ${done&&!opened?'mgo':''}" id="mchest">${Bonus.chest(done&&opened)}</div><div style="flex:1;min-width:0"><h2>🎁 Misión bonus de hoy</h2><p>${msg}${D.streak>1?` 🔥 <b>${D.streak} días seguidos</b>`:''}</p>
+    <div class="mdots">${Array(GOAL).fill(0).map((_,i)=>`<i class="${i<D.todayN?'on':''}">${i<D.todayN?'⚔️':''}</i>`).join('')}</div></div></div>
+    ${D.picks.length?`<div class="mlist">${D.picks.map(b=>`<a class="mb" href="${b.t.href}#bonus=${b.id}" style="--mc:${b.mon.c}"><div class="mm">${Bonus.monster(b.mon,'idle')}</div><div class="mi"><b>${b.name}</b><small>${b.t.materia} · ${b.t.tema}${b.w&&b.w.wins?' · ¡ha vuelto!':''}</small></div><span class="mg">⚔️</span></a>`).join('')}</div>`:'<p class="mtot">Has derrotado a todos los jefes. ¡Volverán dentro de unos días para ver si te acuerdas!</p>'}
+    ${D.ready.length>D.picks.length?`<p class="mtot">Y aún quedan más: ${Object.entries(byMat).map(([m,n])=>`${m} ${n}`).join(' · ')}</p>`:''}</div>`;
+  const ch=document.getElementById('mchest');
+  if(done&&!opened)ch.onclick=()=>{try{localStorage.setItem(ok,'1')}catch(e){}Bonus.SND.chest();Bonus.confetti();if(window.Cuenta)Cuenta.ev('mision',{n:D.todayN,streak:D.streak});renderMision()};
+}
 function bar(t){const s=t.stars(),p=Math.round(100*s/t.total);return `<div class="bar"><i style="width:${p}%"></i></div><p>⭐ ${s} de ${t.total} estrellas</p>`}
 
 function renderHome(){
@@ -91,14 +138,15 @@ function renderHome(){
     return `<button class="card" style="--c:${m.c}" onclick="go('${m.id}')">
       <div class="ic" style="background:${m.bg}">${ICON[m.icon]}</div>
       <div class="info"><h3>${m.name}</h3><p>${m.temas.length} ${m.temas.length===1?'tema':'temas'} · ${m.sub}</p>
-      <div class="bar"><i style="width:${Math.round(100*s/tot)}%"></i></div></div><span class="go">›</span></button>`}).join('');
+      <div class="bar"><i style="width:${Math.round(100*s/tot)}%"></i></div></div>${(n=>n?`<span class="bxb">🎁 ${n}</span>`:'')(pendingOf(b=>b.t.materia===m.name))}<span class="go">›</span></button>`}).join('');
+  renderMision();
 }
 function renderMateria(m){
   const sc=document.getElementById('s-materia');sc.style.setProperty('--c',m.c);
   document.getElementById('m-title').innerHTML=`<span>${m.name}</span>`;
   document.getElementById('m-sub').textContent='Elige el tema que quieras repasar.';
   document.getElementById('temas').innerHTML=m.temas.map(t=>`<a class="card" style="--c:${m.c}" href="${t.href}">
-      <div class="tnum">${t.n}</div><div class="info"><h3>${t.name}</h3><p>${t.desc}</p>${bar(t)}</div><span class="go">›</span></a>`).join('');
+      <div class="tnum">${t.n}</div><div class="info"><h3>${t.name}</h3><p>${t.desc}</p>${bar(t)}</div>${(n=>n?`<span class="bxb">🎁 ${n}</span>`:'')(pendingOf(b=>b.t.href===t.href))}<span class="go">›</span></a>`).join('');
 }
 function go(id){location.hash=id}
 function route(){

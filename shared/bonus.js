@@ -13,6 +13,7 @@
 const DAY = 86400000;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- textos (la música los cambia a inglés) ---------- */
@@ -158,10 +159,10 @@ function zone(host, o) {
   const S = o.S, B = st(S, o.bosses); if (o.save) o.save();
   const card = b => {
     const w = B.w[b.id], r = ready(S, b), done = w && w.wins;
-    const chip = !done ? `<span class="bx-chip new">${T.waiting}</span>` : r ? `<span class="bx-chip back">${T.back}</span>` : `<span class="bx-chip ok">${T.beaten}</span><span class="bx-chip wait">⏳ ${T.returns(daysLeft(S, b))}</span>`;
+    const chip = !done ? `<span class="bx-chip bx-new">${T.waiting}</span>` : r ? `<span class="bx-chip bx-back">${T.back}</span>` : `<span class="bx-chip bx-ok">${T.beaten}</span><span class="bx-chip bx-wait">⏳ ${T.returns(daysLeft(S, b))}</span>`;
     const crowns = done ? `<span class="bx-crowns">${w.wins > 3 ? '👑×' + w.wins : '👑'.repeat(w.wins)}</span>` : '';
-    return `<button class="bx-card ${r ? 'ready' : 'rest'}" data-b="${b.id}" style="--mc:${b.mon.c}">
-      <div class="bx-cmon ${r ? 'idle' : ''}">${monster(b.mon, r ? 'idle' : 'friend')}</div>
+    return `<button class="bx-card ${r ? 'bx-ready' : 'bx-rest'}" data-b="${b.id}" style="--mc:${b.mon.c}">
+      <div class="bx-cmon ${r ? 'bx-idle' : ''}">${monster(b.mon, r ? 'idle' : 'friend')}</div>
       <div class="bx-cinfo"><h3>${esc(b.name)}</h3><p>${T.trains}: ${b.sub}</p><div class="bx-crow">${chip}${crowns}</div></div>
       <span class="bx-go">${r ? T.fight : T.rematch}</span></button>`;
   };
@@ -170,26 +171,26 @@ function zone(host, o) {
     <div class="bx-hero"><div class="bx-hchest">${chest(false)}</div><div class="bx-hint">${o.intro || T.intro}</div></div>
     <div class="bx-list">${o.bosses.map(card).join('')}</div>
     <h3 class="bx-alt">📒 ${T.album} <small>${T.albumSub(got.length)} ${o.bosses.length}</small></h3>
-    <div class="bx-album">${o.bosses.map(b => { const w = B.w[b.id]; return w && w.wins ? `<div class="bx-stk" style="--mc:${b.mon.c}">${monster(b.mon, 'friend')}<b>${esc(b.name)}</b></div>` : `<div class="bx-stk lock">${monster(b.mon, 'idle')}<b>?</b></div>` }).join('')}</div>
+    <div class="bx-album">${o.bosses.map(b => { const w = B.w[b.id]; return w && w.wins ? `<div class="bx-stk" style="--mc:${b.mon.c}">${monster(b.mon, 'friend')}<b>${esc(b.name)}</b></div>` : `<div class="bx-stk bx-lock">${monster(b.mon, 'idle')}<b>?</b></div>` }).join('')}</div>
   </div>`;
   host.querySelectorAll('.bx-card').forEach(el => el.onclick = () => o.onFight(o.bosses.find(b => b.id === el.dataset.b)));
 }
 
 /* ---------- la pelea ---------- */
 function fight(host, o) {
-  const S = o.S, boss = o.boss, B = st(S); const MAX = 100;
+  const S = o.S, boss = o.boss, B = st(S); const MAX = o.hp || 100;
   let hp = MAX, n = 0, perfects = 0, combo = 0, last = null, lvl = B.lv[boss.id] || 2, upRow = 0, downRow = 0, over = false, crits = 0;
   const t0 = Date.now();
   if (window.Cuenta) Cuenta.ev('boss-start', { id: boss.id, l: boss.name });
   host.innerHTML = `<div class="bx-fight" style="--mc:${boss.mon.c}">
-    <div class="bx-arena"><div class="bx-mon idle">${monster(boss.mon, 'idle')}</div><div class="bx-pop"></div>
+    <div class="bx-arena"><div class="bx-mon bx-idle">${monster(boss.mon, 'idle')}</div><div class="bx-pop"></div>
       <div class="bx-info"><div class="bx-hp"><i style="width:100%"></i><span>${T.hp} ${MAX}</span></div><div class="bx-say"></div><div class="bx-combo"></div></div></div>
     <div class="bx-q"></div><div class="bx-after"></div></div>`;
   const $ = s => host.querySelector(s);
-  const say = (html, kind) => { const el = $('.bx-say'); el.className = 'bx-say ' + (kind || ''); el.innerHTML = html; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '' };
+  const say = (html, kind) => { const el = $('.bx-say'); el.className = 'bx-say ' + (kind ? 'bx-' + kind : ''); el.innerHTML = html; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '' };
   const top = () => { const f = $('.bx-fight'), sc = f && f.parentElement; if (sc) sc.scrollTop = 0; else f.scrollIntoView({ block: 'start' }) };
-  const setMood = (m, cls) => { const el = $('.bx-mon'); el.innerHTML = monster(boss.mon, m); el.className = 'bx-mon ' + (cls || ''); };
-  const pop = (txt, big) => { const el = $('.bx-pop'); el.innerHTML = `<span class="${big ? 'big' : ''}">${txt}</span>`; el.firstChild.addEventListener('animationend', () => { if (el.firstChild) el.firstChild.remove() }) };
+  const setMood = (m, cls) => { const el = $('.bx-mon'); el.innerHTML = monster(boss.mon, m); el.className = 'bx-mon ' + (cls || '').split(' ').filter(Boolean).map(c => 'bx-' + c).join(' '); };
+  const pop = (txt, big) => { const el = $('.bx-pop'); el.innerHTML = `<span class="${big ? 'bx-big' : ''}">${txt}</span>`; el.firstChild.addEventListener('animationend', () => { if (el.firstChild) el.firstChild.remove() }) };
   const drawHP = () => { const p = Math.max(0, hp) / MAX * 100; $('.bx-hp i').style.width = p + '%'; $('.bx-hp i').style.background = p > 50 ? 'linear-gradient(90deg,#2fa866,#7ed957)' : p > 25 ? 'linear-gradient(90deg,#e0a800,#ffcf33)' : 'linear-gradient(90deg,#e0484d,#ff7a7a)'; $('.bx-hp span').textContent = `${T.hp} ${Math.max(0, hp)}` };
   say(boss.intro);
   o.live && o.live(true);
@@ -223,12 +224,13 @@ function fight(host, o) {
     over = true; o.live && o.live(false);
     const acc = perfects / n, w = B.w[boss.id] = B.w[boss.id] || { wins: 0, good: 0 };
     w.wins++; w.good = acc >= .5 ? (w.good || 0) + 1 : 0; w.last = Date.now(); w.best = Math.max(w.best || 0, acc);
+    const dk = dayKey(Date.now()); B.days = B.days || {}; B.days[dk] = (B.days[dk] || 0) + 1;
     const gap = w.good ? GAPS[Math.min(w.good - 1, GAPS.length - 1)] : 1; w.next = day0(Date.now()) + gap * DAY;
     o.save && o.save();
     if (window.Cuenta) Cuenta.ev('boss', { id: boss.id, l: boss.name, won: true, n, perfect: perfects, crit: crits, s: Math.round((Date.now() - t0) / 1000), gap });
     setMood('ko', 'ko'); SND.ko();
     say(boss.friend, 'friend');
-    $('.bx-after').innerHTML = `<button class="bx-btn gold" id="bxo">${T.open}</button>`;
+    $('.bx-after').innerHTML = `<button class="bx-btn bx-gold" id="bxo">${T.open}</button>`;
     $('#bxo').onclick = () => openChest(gap, w);
     setTimeout(() => $('#bxo') && $('#bxo').scrollIntoView({ block: 'end', behavior: 'smooth' }), 80);
   }
@@ -237,15 +239,15 @@ function fight(host, o) {
     ov.innerHTML = `<div class="bx-sheet"><h2>${T.ko(esc(boss.name))}</h2><p>${T.tap}</p><button class="bx-chest" aria-label="Cofre">${chest(false)}</button></div>`;
     document.body.appendChild(ov);
     ov.querySelector('.bx-chest').onclick = function () {
-      this.onclick = null; this.classList.add('shake'); SND.chest();
+      this.onclick = null; this.classList.add('bx-shake'); SND.chest();
       setTimeout(() => {
-        this.innerHTML = chest(true); this.classList.remove('shake'); this.classList.add('open'); confetti();
+        this.innerHTML = chest(true); this.classList.remove('bx-shake'); this.classList.add('bx-open'); confetti();
         const first = w.wins === 1;
         ov.querySelector('.bx-sheet').insertAdjacentHTML('beforeend', `<div class="bx-prize" style="--mc:${boss.mon.c}">
-          <div class="bx-stk big">${monster(boss.mon, 'friend')}<b>${esc(boss.name)}</b></div>
+          <div class="bx-stk bx-big">${monster(boss.mon, 'friend')}<b>${esc(boss.name)}</b></div>
           <p class="bx-pt">${first ? '✨ ' + T.sticker : '👑 ×' + w.wins}</p>
           <p>${T.won(perfects, n)} ${T.again(gap)}</p>
-          <button class="bx-btn" id="bxz">${T.otherBoss}</button><button class="bx-btn alt" id="bxp">${T.toPath}</button></div>`);
+          <button class="bx-btn" id="bxz">${T.otherBoss}</button><button class="bx-btn bx-light" id="bxp">${T.toPath}</button></div>`);
         ov.querySelector('p').remove();
         ov.querySelector('#bxz').onclick = () => { ov.remove(); o.onExit && o.onExit('zone') };
         ov.querySelector('#bxp').onclick = () => { ov.remove(); o.onExit && o.onExit('path') };
@@ -259,5 +261,5 @@ function fight(host, o) {
 /* ---------- etiqueta para el camino y la portada ---------- */
 function summary(S, bosses) { const p = pending(S, bosses); return { pending: p, text: p ? T.pending(p) : T.allDone } }
 
-window.Bonus = { zone, fight, monster, chest, pending, ready, summary, state: st, lang: l => { T = TXT[l] || TXT.es }, get T() { return T }, confetti, SND };
+window.Bonus = { dayKey, zone, fight, monster, chest, pending, ready, summary, state: st, lang: l => { T = TXT[l] || TXT.es }, get T() { return T }, confetti, SND };
 })();
