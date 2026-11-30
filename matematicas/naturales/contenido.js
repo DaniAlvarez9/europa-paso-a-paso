@@ -60,7 +60,34 @@ const PROBS = [
 ];
 function gen4(l) { return pick(l === 1 ? [PROBS[5], PROBS[6], PROBS[3]] : PROBS)() }
 
+/* ---------- Zona Bonus: jefes con lo que más le cuesta (resultados del 22 al 30 de noviembre) ---------- */
+const divB = l => { const d = l === 1 ? rnd(11, 19) : l === 2 ? rnd(12, 49) : rnd(21, 89), D = l === 1 ? rnd(Math.max(100, d * 5), 999) : l === 2 ? rnd(d * 10, 2999) : rnd(1000, 9999); return exDiv(D, d) };
+const BONUS = {
+  desc: 'Jefes de repaso: divisiones de dos cifras, combinadas y problemas',
+  bosses: [
+    { id: 'nat-divisaurio', name: 'Divisaurio', sub: 'divisiones entre dos cifras',
+      mon: { c: '#119c8f', shape: 'egg', eyes: 2, top: 'spikes', sym: '÷' },
+      intro: '¡Grrr! Soy el Divisaurio y me alimento de <b>divisiones de dos cifras</b>. ¿Te atreves?',
+      taunts: ['Tapa la última cifra del divisor y estima cuántas veces cabe.', 'Multiplica, resta y baja la siguiente cifra… ¡sin saltarte ninguna!', 'El resto siempre tiene que ser más pequeño que el divisor.', 'Si al multiplicar te pasas, prueba con uno menos.'],
+      friend: '¡Vale, vale! Ya dominas las divisiones de dos cifras. Me hago vegetariano. 🥦',
+      skills: [{ k: 'div2', w: 3, f: divB }, { k: 'div2ficha', w: 1.5, f: () => { const [D, d] = pick(DIVS.filter(x => x[1] >= 10)); return exDiv(D, d) } }, { k: 'div1', w: .6, f: () => exDiv(rnd(1000, 9999), rnd(3, 9)) }] },
+    { id: 'nat-pulpo', name: 'Pulpo Lío', sub: 'operaciones combinadas (PA-PO-MU-SU)',
+      mon: { c: '#7a52c7', shape: 'ghost', eyes: 2, sym: '( )' },
+      intro: 'Tengo ocho brazos y lo hago todo a la vez. Tú, mejor <b>en orden</b>… ¿o no te acuerdas del orden?',
+      taunts: ['Primero lo de dentro de los paréntesis. ¡No te lo saltes!', 'Multiplicar y dividir van antes que sumar y restar.', 'PA-PO-MU-SU: paréntesis, potencias, multiplicaciones y divisiones, sumas y restas.', 'Si hay corchetes, empieza por el paréntesis de dentro.'],
+      friend: '¡Me has desenredado los ocho brazos! Ya haces las combinadas en orden.',
+      skills: [{ k: 'comb', w: 2.5, f: l => genExpr(Math.max(2, l)) }, { k: 'ficha', w: 2, f: l => { const k = l === 1 ? rnd(0, 9) : l === 2 ? rnd(5, 24) : rnd(14, FOK.length - 1); return exFicha(...FOK[k]) } }, { k: 'orden', w: 1, f: l => genExpr(l, true) }] },
+    { id: 'nat-ogro', name: 'Ogro Problemón', sub: 'problemas con divisiones',
+      mon: { c: '#e07a10', shape: 'blob', eyes: 1, top: 'ears', sym: '?' },
+      intro: 'Soy el Ogro Problemón. Mis problemas son largos… ¡pero se pueden partir en trocitos!',
+      taunts: ['¿Qué te preguntan? ¿Qué datos te dan? ¡Léelo dos veces!', 'Repartir a partes iguales es dividir.', '«Un tercio» es dividir entre 3.', 'Comprueba el resultado: ¿tiene sentido?'],
+      friend: '¡Me has resuelto todos los problemas! Ahora soy un ogro sin problemas. 😄',
+      skills: [{ k: 'probdiv', w: 3, f: () => pick([PROBS[2], PROBS[3], PROBS[4], PROBS[5]])() }, { k: 'prob2', w: 1, f: () => PROBS[6]() }, { k: 'tenis', w: 1, f: () => pick([PROBS[0], PROBS[1]])() }] }
+  ]
+};
+
 window.TEMA = {
+  bonus: BONUS,
   app: 'mat-nat', key: 'laura-mat-nat-v1', title: 'Los números naturales',
   htitle: 'Los números <span>naturales</span>',
   hello: '¡Hola, Laura! Soy <b>Micro</b> 👋 Aquí vamos a dominar las <b>operaciones combinadas</b> y las <b>divisiones</b>. Sin prisa: yo te explico, tú practicas con pistas, y cuando te veas segura, al Reto.',

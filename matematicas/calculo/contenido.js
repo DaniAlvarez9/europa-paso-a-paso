@@ -280,7 +280,33 @@ function homeBind(el, S, api) {
 
 /* ---------- tema ---------- */
 const TT = (a, b) => `<div class="hard">${HARD.slice(0, 10).map(([x, y]) => `<div>${x} · ${y} = ${x * y}</div>`).join('')}</div>`;
+/* ---------- Zona Bonus: jefes con lo que más le cuesta (resultados del 22 al 30 de noviembre) ---------- */
+const BONUS = {
+  desc: 'Jefes de repaso: estimar, dividir entre dos cifras y calcular rápido',
+  bosses: [
+    { id: 'calc-estimatron', name: 'Estimatrón 3000', sub: '¿cuántas veces cabe? (estimar)',
+      mon: { c: '#5b6b84', shape: 'box', eyes: 2, top: 'antenna', sym: '≈' },
+      intro: 'Bip, bip. Soy Estimatrón 3000. Calculo cuántas veces cabe un número en otro… ¿más rápido que tú?',
+      taunts: ['Bip: redondea el divisor a la decena más cercana y estima.', 'Si al multiplicar te pasas, baja uno. Bip.', 'Si sobra más que el divisor, sube uno. Bip, bip.', 'Error 404: estimación no encontrada. ¡Prueba otra vez!'],
+      friend: 'Bip… sistema apagado. Nueva amiga detectada: Laura. 🤖💛',
+      skills: [{ k: 'cabe', w: 3, f: l => exCabe(l) }] },
+    { id: 'calc-gigante', name: 'Gigante Doscifras', sub: 'divisiones de dos cifras completas',
+      mon: { c: '#3c9a3c', shape: 'egg', eyes: 1, top: 'horns', sym: '÷ 23' },
+      intro: '¡Soy el Gigante Doscifras! Mis divisores tienen dos cifras y son enormes. ¿Me puedes?',
+      taunts: ['Primero mira cuántas cifras coges del dividendo para empezar.', 'Estima con la decena: 23 es casi 20.', 'Multiplica, resta y baja. Multiplica, resta y baja.', 'El resto, siempre más pequeño que el divisor.'],
+      friend: '¡Me has hecho pequeñito! Las divisiones de dos cifras ya son tuyas. 💪',
+      skills: [{ k: 'div2', w: 3, f: l => exDiv2(l) }, { k: 'cabe', w: 1, f: l => exCabe(Math.min(3, l + 1)) }] },
+    { id: 'calc-ardilla', name: 'Ardilla Rayo', sub: 'sumar, restar y las tablas difíciles',
+      mon: { c: '#c76a2a', shape: 'blob', eyes: 2, top: 'ears', sym: '+−×' },
+      intro: '¡Soy la ardilla más rápida del bosque! ¿Calculas de cabeza tan rápido como yo?',
+      taunts: ['Suma por partes: primero las decenas, luego las unidades.', 'Para restar, cuenta lo que falta desde el pequeño hasta el grande.', 'Las tablas del 6 al 9 son las difíciles… ¡a por ellas!'],
+      friend: '¡Eres más rápida que yo! Toma, mi bellota de oro. 🌰',
+      skills: [{ k: 'suma', w: 2, f: exSuma }, { k: 'resta', w: 1.5, f: exResta }, { k: 'tablas', w: 1.5, f: () => exTabla(2, pick(HARD)) }] }
+  ]
+};
+
 window.TEMA = {
+  bonus: BONUS,
   app: 'mat-calc', key: 'laura-mat-calc-v1', title: 'Cálculo mental y divisiones',
   onEx, onStar, homeMsg, homeExtra, homeBind,
   htitle: 'Gimnasio de <span>cálculo</span> 💪',

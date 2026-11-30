@@ -392,7 +392,33 @@ function exProbExamen(l, T, set) {
 function gen4(l) { return l === 1 && Math.random() < .3 ? exQue(l) : l === 3 && Math.random() < .45 ? exProbExamen(l) : exProb(l) }
 
 /* ---------- tema ---------- */
+/* ---------- Zona Bonus: jefes con lo que más le cuesta (resultados del 22 al 30 de noviembre) ---------- */
+const BONUS = {
+  desc: 'Jefes de repaso: primos, m.c.m., m.c.d. y modo examen',
+  bosses: [
+    { id: 'div-trol', name: 'Trol Rompenúmeros', sub: 'descomponer en factores primos y el criterio del 3',
+      mon: { c: '#3c9a3c', shape: 'blob', eyes: 2, top: 'horns', sym: '2·3·5' },
+      intro: '¡Soy el Trol Rompenúmeros! Rompe mis números en factores primos… pero sigue hasta llegar al <b>1</b>.',
+      taunts: ['¿Has seguido dividiendo hasta que queda 1?', 'Prueba con 2, luego 3, luego 5, luego 7… en orden, como en la columna.', 'Para el 3 hay truco: suma las cifras.', 'Comprueba multiplicando: si no da el número, ¡se te ha escapado un factor!'],
+      friend: '¡Me rindo! Ya sabes romper números en primos. Ahora soy tu trol de la suerte. 🍀',
+      skills: [{ k: 'fact', w: 3, f: l => exFact(Math.max(2, l)) }, { k: 'comprueba', w: 1.5, f: l => exComprueba(Math.max(2, l)) }, { k: 'crit3', w: 1.5, f: l => exCrit(l, 3) }, { k: 'primo', w: 1, f: exPrimo }] },
+    { id: 'div-dragon', name: 'Dragón Bicéfalo', sub: 'el m.c.m. y el m.c.d., también de tres números',
+      mon: { c: '#d9467a', shape: 'wide', eyes: 3, top: 'spikes', sym: 'mcm·mcd' },
+      intro: 'Tengo dos cabezas: la del <b>m.c.m.</b> y la del <b>m.c.d.</b> ¡A ver si las distingues!',
+      taunts: ['Mi cabeza m.c.m. se come TODOS los factores, comunes y no comunes, con el exponente más alto.', 'Mi cabeza m.c.d. solo se come los comunes, con el exponente más bajo.', 'Si no hay factores comunes, el m.c.d. es 1. ¡Nunca 0!', '¿Tres números? Descompón los tres y colorea los comunes.', 'El m.c.m. nunca es más pequeño que los números. ¡Compruébalo!'],
+      friend: '¡Mis dos cabezas se rinden! El m.c.m. y el m.c.d. ya no tienen secretos para ti.',
+      skills: [{ k: 'cm', w: 3, f: l => exCM(l) }, { k: 'mcm', w: 1.5, f: l => exSolo(l, 'mcm') }, { k: 'mcd', w: 1.5, f: l => exSolo(l, 'mcd') }, { k: 'tres', w: 2.5, f: l => exTres(l) }, { k: 'copr', w: 1, f: exCopr }, { k: 'sentido', w: .8, f: exSentido }] },
+    { id: 'div-esfinge', name: 'Esfinge del Examen', sub: 'el modo examen y los problemas de m.c.m. y m.c.d.',
+      mon: { c: '#2f6fd6', shape: 'egg', eyes: 2, top: 'crown', sym: 'D·O·S' },
+      intro: 'Soy la Esfinge del Examen. Mis enigmas son como los de tu profe: <b>Datos, Operación y Solución</b>.',
+      taunts: ['¿Vuelven a coincidir? Eso huele a m.c.m.…', '¿Repartir en trozos lo más grandes posible? Eso es m.c.d.', 'Escribe Datos, Operación y Solución, como te pide tu profe.', '¿Has comprobado que el resultado tiene sentido?'],
+      friend: '¡Has resuelto todos mis enigmas! Estás lista para el examen. 🏆',
+      skills: [{ k: 'examen', w: 3, f: l => exExamen(Math.max(2, l)) }, { k: 'probexamen', w: 2, f: l => exProbExamen(Math.max(2, l)) }, { k: 'prob', w: 2, f: l => exProb(l) }, { k: 'que', w: 1, f: l => exQue(l) }] }
+  ]
+};
+
 window.TEMA = {
+  bonus: BONUS,
   app: 'mat-div', key: 'laura-mat-div-v1', title: 'Divisibilidad: m.c.m. y m.c.d.',
   htitle: 'Divisibilidad: <span>m.c.m. y m.c.d.</span>',
   hello: '¡Hola, Laura! Soy <b>Micro</b> 👋 Este es el tema que estáis dando ahora en clase. Lo he preparado <b>igual que te lo explica tu profe</b>: descomponer en la columna, colorear comunes y no comunes, y elegir el exponente. ¡Vamos paso a paso!',

@@ -349,6 +349,8 @@ let S = { stars: {}, best: {}, seen: {}, lvl: {}, unlockAll: false, done: {} };
 try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)) } catch (e) { }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } Cuenta.save(TM.app, S) }
 const BL = TM.blocks, NB = BL.length;
+const BOSSES = TM.bonus && window.Bonus ? TM.bonus.bosses : null;
+if (BOSSES && TM.bonus.lang) Bonus.lang(TM.bonus.lang);
 const has = id => !!S.stars[id];
 const TSTARS = NB + 1;
 function unlocked(i) { if (S.unlockAll || i === 0) return true; if (i === NB) return BL.every(b => has(b.id)); return has(BL[i - 1].id) || (S.done[BL[i - 1].id] || 0) >= 8 }
@@ -366,15 +368,17 @@ function renderHome() {
   const curI = items.findIndex((b, i) => unlocked(i) && !has(b.id));
   const msg = n === 0 ? TM.hello : n < TSTARS ? `¡Llevas <b>${n} ${n === 1 ? 'estrella' : 'estrellas'}</b>! ${curI >= 0 ? `Te toca: <b>${items[curI].name}</b>.` : ''} Paso a paso, sin prisa. 💪` : '¡Has completado el tema entero! Eres una crack. 🏆';
   $('#hguide').innerHTML = guide(n ? 'wow' : 'happy', TM.homeMsg ? TM.homeMsg(S, msg) : msg);
+  if (BOSSES) { let el = $('#bxban'); if (!el) { el = document.createElement('div'); el.id = 'bxban'; $('#path').before(el) } const sm = Bonus.summary(S, BOSSES); el.innerHTML = sm.pending ? `<button class="bx-banner"><span class="e">🎁</span><span>${sm.text} ${TM.bonus.call || 'Toca aquí para entrar en la <b>Zona Bonus</b>.'}</span><span class="go">›</span></button>` : ''; const bt = el.querySelector('button'); if (bt) bt.onclick = openBonus }
   if (TM.homeExtra) { let el = $('#hextra'); if (!el) { el = document.createElement('div'); el.id = 'hextra'; $('#hguide').after(el) } el.innerHTML = TM.homeExtra(S); if (TM.homeBind) TM.homeBind(el, S, { openBlock, unlocked, has }) }
   $('#path').innerHTML = `<svg class="trail" id="trail"></svg>` + items.map((b, i) => {
     const u = unlocked(i), p = has(b.id) ? 100 : Math.min(90, 100 * (S.done[b.id] || 0) / 10);
     return `<div class="stop ${i % 2 ? 'r' : ''} ${u ? '' : 'locked'} ${i === curI ? 'cur' : ''}" data-i="${i}">
       <div class="node" style="--c:var(${b.c});--p:${p}"><span class="ni">${b.ico}</span>${u ? (has(b.id) ? '<span class="lk">⭐</span>' : '') : '<span class="lk">🔒</span>'}</div>
       <div class="plabel"><h3>${i < NB ? (i + 1) + '. ' : ''}${b.name}</h3><p>${b.desc}</p><div class="stars"><span class="${has(b.id) ? 'got' : ''}">${has(b.id) ? '⭐ Reto superado' : '☆ Reto'}</span>${S.done[b.id] ? `<span>✏️ ${S.done[b.id]} hechos</span>` : ''}</div></div></div>`
-  }).join('');
+  }).join('') + (BOSSES ? bonusStop(items.length) : '');
   requestAnimationFrame(drawTrail);
   $$('.stop').forEach(el => el.onclick = () => {
+    if (el.dataset.i === 'bonus') return openBonus();
     const i = +el.dataset.i;
     if (!unlocked(i)) return sheet(`${MIC('think')}<h2>Todavía no</h2><p>${i === NB ? 'Consigue la estrella de todos los bloques para abrir el Desafío.' : 'Consigue la estrella del bloque anterior (o practica un poco más en él) para abrir este.'}</p><button class="big" onclick="closeSheet()">Vale</button>`);
     if (i === NB) return openFinal();
@@ -384,11 +388,32 @@ function renderHome() {
 function drawTrail() { const path = $('#path'), svg = $('#trail'); if (!svg) return; const R0 = path.getBoundingClientRect(); const pts = $$('.node').map(n => { const r = n.getBoundingClientRect(); return [r.left - R0.left + r.width / 2, r.top - R0.top + r.height / 2] }); let d = ''; pts.forEach((p, i) => { if (!i) { d = `M${p[0]} ${p[1]}`; return } const q = pts[i - 1], my = (q[1] + p[1]) / 2; d += ` C${q[0]} ${my} ${p[0]} ${my} ${p[0]} ${p[1]}` }); svg.innerHTML = `<path d="${d}" fill="none" stroke="#d9cfbd" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>` }
 addEventListener('resize', () => { if ($('#home').classList.contains('on')) drawTrail() });
 
-let CUR = 0, MODE = 'learn';
-function openBlock(i, mode) { CUR = i; const b = BL[i]; document.documentElement.style.setProperty('--blk', cssv(b.c)); $('#btitle').textContent = (i + 1) + '. ' + b.name; $('#bsub').textContent = b.desc; $('#tabs').style.display = ''; show('block'); Cuenta.ev('block', { b: b.id }); setMode(mode) }
+let CUR = 0, MODE = 'learn', BVIEW = null;
+/* ---------- zona bonus: jefes de repaso ---------- */
+function bonusStop(i) {
+  const sm = Bonus.summary(S, BOSSES);
+  return `<div class="stop bonus ${i % 2 ? 'r' : ''}" data-i="bonus"><div class="node" style="--c:#e0a800;--p:100"><span class="ni">🎁</span>${sm.pending ? `<span class="lk bxn">${sm.pending}</span>` : '<span class="lk">✓</span>'}</div>
+    <div class="plabel"><h3>${Bonus.T.zone}</h3><p>${TM.bonus.desc || ''}</p><div class="stars"><span class="${sm.pending ? 'got' : ''}">${sm.text}</span></div></div></div>`;
+}
+function openBonus() {
+  CUR = NB + 1; BVIEW = 'zone'; RUN = null; padOff();
+  document.documentElement.style.setProperty('--blk', '#d49a00');
+  $('#btitle').textContent = '🎁 ' + Bonus.T.zone; $('#bsub').textContent = TM.title; $('#tabs').style.display = 'none'; show('block'); $('#body').scrollTop = 0;
+  Cuenta.ev('block', { b: 'bonus' });
+  Bonus.zone($('#body'), { S, bosses: BOSSES, save, intro: TM.bonus.intro, onFight: fightBoss });
+}
+function fightBoss(boss) {
+  BVIEW = 'fight'; $('#body').scrollTop = 0; $('#btitle').textContent = '⚔️ ' + boss.name; $('#bsub').textContent = (TM.bonus.trains || 'Entrena') + ': ' + boss.sub.replace(/<[^>]+>/g, '');
+  Bonus.fight($('#body'), {
+    S, boss, save, live: v => { RUN = v ? { live: true } : null },
+    ask: (host, e, lvl, done) => { const ex = e.f(lvl); runExercise(host, ex, r => done(Object.assign({}, r, { label: ex.label })), { head: `<span class="lvl">${LV[lvl - 1]}</span><span class="sp"></span><span>⚔️ ${boss.name}</span>` }) },
+    onExit: where => { if (where === 'zone') openBonus(); else { BVIEW = null; show('home'); renderHome() } }
+  });
+}
+function openBlock(i, mode) { BVIEW = null; CUR = i; const b = BL[i]; document.documentElement.style.setProperty('--blk', cssv(b.c)); $('#btitle').textContent = (i + 1) + '. ' + b.name; $('#bsub').textContent = b.desc; $('#tabs').style.display = ''; show('block'); Cuenta.ev('block', { b: b.id }); setMode(mode) }
 function setMode(m) { MODE = m; const b = BL[CUR]; $$('.tab').forEach(t => { t.classList.toggle('on', t.dataset.m === m); const st = t.querySelector('.st'); if (st) st.textContent = has(b.id) ? '⭐' : '' }); $('#body').scrollTop = 0; padOff(); Cuenta.ev('mode', { b: b.id, m }); if (m === 'learn') learn(0); else if (m === 'prac') practice(); else reto() }
 $$('.tab').forEach(t => t.onclick = () => setMode(t.dataset.m));
-$('#back').onclick = () => { if (RUN && RUN.live && !confirm('¿Salir? Perderás esta ronda.')) return; RUN = null; show('home'); renderHome() };
+$('#back').onclick = () => { if (RUN && RUN.live && !confirm(BVIEW === 'fight' ? Bonus.T.leave : '¿Salir? Perderás esta ronda.')) return; RUN = null; padOff(); if (BVIEW === 'fight') return openBonus(); BVIEW = null; show('home'); renderHome() };
 
 /* entiende */
 function learn(k) {
@@ -489,7 +514,7 @@ function reto() {
   }
 }
 function openFinal() {
-  CUR = NB; document.documentElement.style.setProperty('--blk', cssv('--c6'));
+  BVIEW = null; CUR = NB; document.documentElement.style.setProperty('--blk', cssv('--c6'));
   $('#btitle').textContent = '🏁 Desafío del tema'; $('#bsub').textContent = TM.title; $('#tabs').style.display = 'none'; show('block');
   const N = 10; const host = $('#body');
   host.innerHTML = `<div style="text-align:center;padding:8px">${MIC('wow')}</div>` + guide('happy', `¡El Desafío! <b>${N} ejercicios</b> de todo el tema mezclados, como en un examen. Sin prisa y sin vidas. Para el 🏆 necesitas <b>8 bien</b>.`) + `<button class="big" id="go">¡Empezar!</button>`;
@@ -528,7 +553,7 @@ function refreshFoot(me) { $('#unlockAll').textContent = S.unlockAll ? 'Volver a
 renderHome(); refreshFoot(null);
 (async () => { const me = await Cuenta.gate(); if (me) { S = Object.assign({ stars: {}, best: {}, seen: {}, lvl: {}, unlockAll: false, done: {} }, await Cuenta.load(TM.app, S)); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } } refreshFoot(me); renderHome() })();
 
-window.__test = { get S() { return S }, BL, runExercise, setMode, openBlock, get CUR() { return CUR } };
+window.__test = { get S() { return S }, BL, runExercise, setMode, openBlock, openBonus, fightBoss, BOSSES, get CUR() { return CUR } };
 }
 window.M = { P, R, mx, fmt, rnd, pick, shuffle, solveAll, tokenize, allowed, calc, subOf, applyOp, runExercise, MIC,
   /* para que un tema añada sus propios tipos de paso y demos */

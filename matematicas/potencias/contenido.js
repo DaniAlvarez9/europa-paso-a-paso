@@ -144,7 +144,33 @@ function gen6(l) { return l === 1 ? genExpr(1) : Math.random() < .35 ? pick(PROB
 
 /* ---------- tema ---------- */
 const TB = (rows) => `<table class="tt">${rows.map(r => `<tr>${r.map(c => `<td style="background:#fff;border:1px solid var(--line)">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+/* ---------- Zona Bonus: jefes con lo que más le cuesta (resultados del 22 al 30 de noviembre) ---------- */
+const BONUS = {
+  desc: 'Jefes de repaso: propiedades, método fiesta y combinadas',
+  bosses: [
+    { id: 'pot-mago', name: 'Mago Exponente', sub: 'las propiedades de las potencias',
+      mon: { c: '#2f6fd6', shape: 'egg', eyes: 2, top: 'hat', sym: 'aⁿ' },
+      intro: '¡Abracadabra! Con la misma base, los exponentes hacen magia. ¿Sabes qué truco toca en cada caso?',
+      taunts: ['Misma base multiplicando: los exponentes se suman.', 'Misma base dividiendo: los exponentes se restan.', 'Potencia de una potencia: los exponentes se multiplican.', 'Mismo exponente: se multiplican (o se dividen) las bases.'],
+      friend: '¡Mi magia ya es tuya! Dominas las propiedades de las potencias. ✨',
+      skills: [{ k: 'prod', w: 1, f: exProd }, { k: 'coc', w: 1.3, f: exCoc }, { k: 'prodcoc', w: 1.5, f: exProdCoc }, { k: 'potpot', w: 2, f: exPotPot }, { k: 'mismoexp', w: 1.5, f: exMismoExp }, { k: 'combo', w: 2.5, f: exCombo }] },
+    { id: 'pot-portero', name: 'Portero de la Fiesta', sub: 'el método fiesta y las raíces',
+      mon: { c: '#d9467a', shape: 'box', eyes: 2, top: 'crown', sym: '√' },
+      intro: 'Soy el portero. Para entrar a mi fiesta hacen falta papeletas: <b>tantas como diga el índice</b>.',
+      taunts: ['Primero descompón el número en factores primos.', 'Agrupa las papeletas de tantas en tantas como diga el índice.', 'Los que entran salen fuera de la raíz; los que sobran se quedan dentro.', 'En la raíz entera, el resto es lo que falta para llegar al número.'],
+      friend: '¡Pasa, pasa! Ya tienes pase VIP para todas las raíces. 🎟️',
+      skills: [{ k: 'fiesta', w: 3, f: l => exFiesta(l) }, { k: 'entera', w: 1.5, f: exEntera }, { k: 'rpot', w: 1.5, f: exRpot }] },
+    { id: 'pot-golem', name: 'Golem Mezclón', sub: 'operaciones combinadas con potencias y raíces',
+      mon: { c: '#8a6b4a', shape: 'box', eyes: 1, top: 'leaf', sym: 'x²+√' },
+      intro: 'Soy de piedra y lo mezclo todo: potencias, raíces, paréntesis… ¡Paso a paso o te aplasto!',
+      taunts: ['Las potencias y las raíces van antes que multiplicar y dividir.', 'Cualquier número elevado a 0 vale 1.', 'Primero los paréntesis, aunque tengan potencias dentro.', 'Paso a paso: yo no tengo prisa y tú tampoco.'],
+      friend: '¡Me has convertido en arenilla! Las combinadas con potencias ya son tuyas.',
+      skills: [{ k: 'oppot', w: 3, f: l => genExpr(Math.max(2, l)) }, { k: 'ficha', w: 1.5, f: () => exFixedOp(pick(OPS)) }, { k: 'probpot', w: 1.3, f: exCuadradoProb }, { k: 'cero', w: .8, f: exCero }] }
+  ]
+};
+
 window.TEMA = {
+  bonus: BONUS,
   app: 'mat-pot', key: 'laura-mat-pot-v1', title: 'Potencias y raíces',
   htitle: 'Potencias <span>y raíces</span>',
   hello: '¡Hola, Laura! Soy <b>Micro</b> 👋 Las potencias son un <b>atajo</b> para multiplicar. Vamos poquito a poco: primero te lo explico, luego practicas con pistas, y cuando te veas segura, haces el Reto.',
