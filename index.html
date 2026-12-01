@@ -119,7 +119,7 @@ const MATERIAS=[
 const GOAL=3;
 function seeded(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%10000)/10000}}
 function bonusData(){const now=Date.now(),today=Bonus.dayKey(now),all=[],days={};
-  (window.BONUS_REG||[]).forEach(t=>{const S=read(t.key)||{},B=S.bonus||{},W=B.w||{};Object.entries(B.days||{}).forEach(([d,n])=>days[d]=(days[d]||0)+n);
+  (window.BONUS_REG||[]).forEach(t=>{const S=read(t.key)||{},B=Bonus.fixB(JSON.parse(JSON.stringify(S.bonus||{}))),W=B.w||{};Object.entries(B.days||{}).forEach(([d,n])=>days[d]=(days[d]||0)+n);
     t.bosses.forEach(b=>{const w=W[b.id];all.push({...b,t,w,ready:!w||!w.wins||now>=(w.next||0)})})});
   const todayN=days[today]||0;let streak=0;const d=new Date();if(todayN<GOAL)d.setDate(d.getDate()-1);
   for(let g=0;g<400;g++){if((days[Bonus.dayKey(d.getTime())]||0)>=GOAL){streak++;d.setDate(d.getDate()-1)}else break}

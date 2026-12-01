@@ -27,7 +27,7 @@ const TXT = {
     sticker: 'Pegatina nueva para tu álbum', otherBoss: 'Otro jefe ⚔️', toPath: 'Volver al camino 🗺️', toZone: 'Volver a la Zona Bonus 🎁',
     leave: '¿Salir de la pelea? El jefe recuperará su vida.', laugh: ['¡Ja, ja, ja!', '¡Jo, jo!', '¡Je, je!', '¡Muajaja!'],
     ouch: ['¡Aaay!', '¡Uf, eso ha dolido!', '¡No puede ser!', '¡Grrr, qué buena eres!', '¡Mis puntos de vida!', '¡Ay, ay, ay!'],
-    soft: ['Bah, eso casi ni lo he notado…', '¡Cosquillas!', 'Mmm… ¡pero sigo en pie!'],
+    soft: ['Bah, eso casi ni lo he notado…', '¡Cosquillas!', 'Mmm… ¡pero sigo en pie!'], guess: '¡Probando botones no me ganas!',
     pending: n => n === 1 ? '¡1 jefe te espera!' : `¡${n} jefes te esperan!`, allDone: 'Todos derrotados. ¡Volverán pronto!',
     intro: 'Aquí viven los <b>jefes</b> de lo que más te cuesta. Cada acierto les quita vida; si aciertas a la primera, ¡golpe crítico! Al derrotarlos se abre su cofre. Y ojo: <b>vuelven</b> al cabo de unos días para ver si te acuerdas.',
     since: d => d
@@ -41,7 +41,7 @@ const TXT = {
     sticker: 'New sticker for your album', otherBoss: 'Another boss ⚔️', toPath: 'Back to the path 🗺️', toZone: 'Back to the Bonus Zone 🎁',
     leave: 'Leave the fight? The boss will get its HP back.', laugh: ['Ha, ha, ha!', 'Ho, ho!', 'Hee, hee!', 'Mwahaha!'],
     ouch: ['Ouch!', 'That hurt!', 'No way!', 'Grrr, you are good!', 'My HP!', 'Ow, ow, ow!'],
-    soft: ['Pff, I barely felt that…', 'That tickles!', 'Hmm… but I am still standing!'],
+    soft: ['Pff, I barely felt that…', 'That tickles!', 'Hmm… but I am still standing!'], guess: 'Pressing buttons won’t beat me!',
     pending: n => n === 1 ? '1 boss is waiting!' : `${n} bosses are waiting!`, allDone: 'All defeated. They will be back soon!',
     intro: 'The <b>bosses</b> of what you find hardest live here. Every right answer takes away HP; get it right first time for a critical hit! Defeat them to open their chest. And watch out: they <b>come back</b> after a few days to check you remember.',
     since: d => d
@@ -52,14 +52,25 @@ let T = TXT.es;
 /* ---------- estado y repaso espaciado ---------- */
 function st(S, bosses) {
   S.bonus = S.bonus || {}; const B = S.bonus;
-  B.w = B.w || {}; B.sk = B.sk || {}; B.lv = B.lv || {};
+  B.w = B.w || {}; B.sk = B.sk || {}; B.lv = B.lv || {}; fixB(B);
   if (bosses) B.ids = bosses.map(b => b.id);
   return B;
 }
 const ready = (S, b) => { const w = st(S).w[b.id]; return !w || !w.wins || Date.now() >= (w.next || 0) };
 const daysLeft = (S, b) => { const w = st(S).w[b.id]; return w && w.next ? Math.max(1, Math.round((w.next - day0(Date.now())) / DAY)) : 0 };
 const pending = (S, bosses) => bosses.filter(b => ready(S, b)).length;
-const GAPS = [1, 3, 7, 14, 30];
+/* Vuelta del jefe según cómo fue la pelea (aciertos a la primera):
+   menos del 50 % → al día siguiente; 50–80 % → 2, 3, 5, 10, 20 días; 80 % o más → 3, 7, 14, 30, 45 días (según las peleas buenas seguidas). */
+const GAP_MID = [2, 3, 5, 10, 20], GAP_TOP = [3, 7, 14, 30, 45];
+function gapFor(acc, good) { if (acc < .5) return 1; const i = Math.min(Math.max(good, 1) - 1, 4); return acc >= .8 ? GAP_TOP[i] : GAP_MID[i] }
+function fixW(w) { /* datos guardados con la regla anterior (todos volvían al día siguiente la primera vez) */
+  if (!w || !w.wins || w.v === 2) return w;
+  const acc = w.lastAcc != null ? w.lastAcc : (w.best || 0);
+  w.good = acc < .5 ? 0 : Math.max(1, w.good || 1);
+  if (w.last) w.next = Math.max(w.next || 0, day0(w.last) + gapFor(acc, w.good) * DAY);
+  w.v = 2; return w;
+}
+function fixB(B) { if (B && B.w) Object.values(B.w).forEach(fixW); return B }
 
 function weightOf(S, boss, e) {
   const s = st(S).sk[boss.id + ':' + e.k]; const w = e.w || 1;
@@ -211,8 +222,10 @@ function fight(host, o) {
     if (window.Cuenta) Cuenta.ev('q', { b: 'bonus', m: 'bonus', id: 'bonus:' + boss.id + ':' + e.k, l: r.label || e.k, boss: boss.id, ok: !!r.perfect, first: true, errs: r.errs || 0, hints: r.hints || 0, rev: !!r.revealed });
     let dmg;
     if (r.perfect && !r.hints) { combo++; perfects++; crits++; dmg = 25 + Math.min(15, (combo - 1) * 5); setMood('hit', 'hit crit'); pop(`−${dmg} ${T.crit}`, true); SND.crit(); say(pick(boss.ouch || T.ouch), 'hurt') }
-    else if (r.ok) { if (r.perfect) perfects++; combo = 0; dmg = 15; setMood('hit', 'hit'); pop(`−${dmg} ${T.hit}`); SND.hit(); say(`${pick(T.laugh)} ${pick(boss.taunts)}`, 'taunt') }
-    else { combo = 0; dmg = 5; setMood('idle', 'laugh'); pop(`−${dmg} ${T.learn}`); SND.laugh(); say(`${pick(T.laugh)} ${pick(boss.taunts)}`, 'taunt') }
+    else if (r.ok && !r.errs) { perfects++; combo = 0; dmg = 15; setMood('hit', 'hit'); pop(`−${dmg} ${T.hit}`); SND.hit(); say(pick(boss.ouch || T.ouch), 'hurt') }
+    else if (r.ok && r.errs === 1) { combo = 0; dmg = 10; setMood('hit', 'hit'); pop(`−${dmg} ${T.hit}`); SND.hit(); say(`${pick(T.soft)} ${pick(boss.taunts)}`, 'taunt') }
+    else if (r.ok) { combo = 0; dmg = 5; setMood('idle', 'laugh'); pop(`−${dmg}`); SND.laugh(); say(`${pick(T.laugh)} ${T.guess} ${pick(boss.taunts)}`, 'taunt') }
+    else { combo = 0; dmg = r.revealed ? 5 : 3; setMood('idle', 'laugh'); pop(`−${dmg}${r.revealed ? ' ' + T.learn : ''}`); SND.laugh(); say(`${pick(T.laugh)} ${pick(boss.taunts)}`, 'taunt') }
     $('.bx-combo').textContent = combo >= 2 ? T.combo(combo) : '';
     hp -= dmg; drawHP(); o.save && o.save();
     setTimeout(() => { if (!over && hp > 0) setMood('idle', 'idle') }, 900);
@@ -223,9 +236,9 @@ function fight(host, o) {
   function ko() {
     over = true; o.live && o.live(false);
     const acc = perfects / n, w = B.w[boss.id] = B.w[boss.id] || { wins: 0, good: 0 };
-    w.wins++; w.good = acc >= .5 ? (w.good || 0) + 1 : 0; w.last = Date.now(); w.best = Math.max(w.best || 0, acc);
+    w.wins++; w.good = acc >= .5 ? (w.good || 0) + 1 : 0; w.last = Date.now(); w.best = Math.max(w.best || 0, acc); w.lastAcc = acc; w.v = 2;
     const dk = dayKey(Date.now()); B.days = B.days || {}; B.days[dk] = (B.days[dk] || 0) + 1;
-    const gap = w.good ? GAPS[Math.min(w.good - 1, GAPS.length - 1)] : 1; w.next = day0(Date.now()) + gap * DAY;
+    const gap = gapFor(acc, w.good); w.next = day0(Date.now()) + gap * DAY;
     o.save && o.save();
     if (window.Cuenta) Cuenta.ev('boss', { id: boss.id, l: boss.name, won: true, n, perfect: perfects, crit: crits, s: Math.round((Date.now() - t0) / 1000), gap });
     setMood('ko', 'ko'); SND.ko();
@@ -261,5 +274,5 @@ function fight(host, o) {
 /* ---------- etiqueta para el camino y la portada ---------- */
 function summary(S, bosses) { const p = pending(S, bosses); return { pending: p, text: p ? T.pending(p) : T.allDone } }
 
-window.Bonus = { dayKey, zone, fight, monster, chest, pending, ready, summary, state: st, lang: l => { T = TXT[l] || TXT.es }, get T() { return T }, confetti, SND };
+window.Bonus = { dayKey, fixB, gapFor, zone, fight, monster, chest, pending, ready, summary, state: st, lang: l => { T = TXT[l] || TXT.es }, get T() { return T }, confetti, SND };
 })();

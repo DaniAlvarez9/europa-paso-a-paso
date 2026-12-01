@@ -80,6 +80,7 @@ input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--lin
 <body>
 <div id="app"></div>
 <script src="/biologia/tema-2/contenido.js"></script>
+<script src="/shared/bonus.js"></script>
 <script src="/shared/bonus-registro.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -246,14 +247,14 @@ async function detail(u,tab){
       <p class="muted" style="margin:8px 0 0">Los datos de rondas y fallos de Europa se registran desde que existe la cuenta; las estrellas anteriores se conservan.</p></div>`;
   if(T==='cuesta')tabEl.innerHTML=hardCard(30)+untriedCard;
   if(T==='bonus'){const now=Date.now(),dk=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},days={};
-    const rows=(window.BONUS_REG||[]).map(r=>{const B=((data.apps[r.app]||{}).progress||{}).bonus||{},W=B.w||{},SK=B.sk||{};Object.entries(B.days||{}).forEach(([d,n])=>days[d]=(days[d]||0)+n);
+    const rows=(window.BONUS_REG||[]).map(r=>{const B=window.Bonus?Bonus.fixB(JSON.parse(JSON.stringify(((data.apps[r.app]||{}).progress||{}).bonus||{}))):(((data.apps[r.app]||{}).progress||{}).bonus||{}),W=B.w||{},SK=B.sk||{};Object.entries(B.days||{}).forEach(([d,n])=>days[d]=(days[d]||0)+n);
       return `<tr><td colspan="6" style="background:#f7f3ec;font-weight:800">${esc(r.materia)} · ${esc(r.tema)}</td></tr>`+r.bosses.map(b=>{const w=W[b.id]||{},sk=Object.entries(SK).filter(([k])=>k.startsWith(b.id+':')),n=sk.reduce((a,[,s])=>a+s.n,0),ok=sk.reduce((a,[,s])=>a+s.ok,0);
         const st=!w.wins?'<span class="pill no">Sin derrotar</span>':now>=(w.next||0)?'<span class="pill warn">Ha vuelto</span>':`<span class="pill ok">Vuelve ${new Date(w.next).toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span>`;
         return `<tr><td><b>${esc(b.name)}</b><div class="muted" style="font-size:12px">${esc(b.sub)}</div></td><td>${w.wins||0}</td><td>${n?pct(ok/n):'—'}<div class="muted" style="font-size:12px">${n} preguntas</div></td><td>${w.best!=null?pct(w.best):'—'}</td><td>${w.last?ago(w.last):'—'}</td><td>${st}</td></tr>`}).join('')}).join('');
     const today=dk(now),tn=days[today]||0;let streak=0;const d=new Date();if(tn<3)d.setDate(d.getDate()-1);for(let g=0;g<400;g++){if((days[dk(d)]||0)>=3){streak++;d.setDate(d.getDate()-1)}else break}
     const bevs=A.ev.filter(e=>e.k==='boss');
     tabEl.innerHTML=`<div class="grid g4" style="margin-bottom:12px"><div class="kpi"><b>${tn}/3</b><span>jefes derrotados hoy (misión del día)</span></div><div class="kpi"><b>🔥 ${streak}</b><span>días seguidos con la misión cumplida</span></div><div class="kpi"><b>${bevs.length}</b><span>victorias en total</span></div><div class="kpi"><b>${Object.keys(BOSSN).length}</b><span>jefes en la Zona Bonus</span></div></div>
-    <div class="card"><h2>🎁 Jefes de repaso</h2><p class="muted">Cada jefe repasa lo que más le costaba. Sale más lo que falla; un jefe derrotado vuelve al día siguiente y luego a los 3, 7, 14 y 30 días (si la pelea fue regular, al día siguiente).</p>
+    <div class="card"><h2>🎁 Jefes de repaso</h2><p class="muted">Cada jefe repasa lo que más le costaba. Sale más lo que falla. Cuándo vuelve un jefe derrotado depende de la pelea: con menos del 50 % a la primera, al día siguiente; entre el 50 y el 80 %, a los 2 días (luego 3, 5, 10…); con el 80 % o más, a los 3 días (luego 7, 14, 30…). Acertar probando opciones apenas le quita vida al jefe.</p>
     <table><tr><th>Jefe</th><th>Victorias</th><th>Aciertos a la primera</th><th>Mejor pelea</th><th>Última</th><th>Estado</th></tr>${rows}</table></div>`}
   if(T==='act')tabEl.innerHTML=timeCard+sesCard(30)+`<div class="card"><h2>🧾 Últimos movimientos</h2><ul class="list feed">${A.ev.filter(e=>e.k!=='time').slice(-60).reverse().map(e=>`<li><time>${when(e.t)}</time><span>${esc(human(e))}</span></li>`).join('')||'<li class="empty">Sin actividad.</li>'}</ul></div>`;
   if(T==='ajustes'){const cb=data.apps['bio-t2'].ctl||{},ce=data.apps.europa.ctl||{},cn=(data.apps['mat-nat']||{}).ctl||{},cp=(data.apps['mat-pot']||{}).ctl||{},cd=(data.apps['mat-div']||{}).ctl||{},cc=(data.apps['mat-calc']||{}).ctl||{},cm=(data.apps['mus-son']||{}).ctl||{},cl=(data.apps['len-t3']||{}).ctl||{},ch=(data.apps['his-t2']||{}).ctl||{};
