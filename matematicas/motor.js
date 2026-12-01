@@ -221,7 +221,7 @@ const TYPES = {
   },
   choice(w, st, api) {
     const order = st.keep ? st.opts.map((_, i) => i) : shuffle(st.opts.map((_, i) => i));
-    w.innerHTML = `<div class="q">${st.q || ""}</div><div class="choices">${order.map(i => `<button data-i="${i}">${st.opts[i]}</button>`).join('')}</div>`;
+    w.innerHTML = `<div class="q">${st.q || ""}</div><div class="choices ${st.cls || ''}">${order.map(i => `<button data-i="${i}">${st.opts[i]}</button>`).join('')}</div>`;
     api.setHint(i => (st.hints || [])[i]);
     w.querySelectorAll('.choices button').forEach(b => b.onclick = () => {
       if (+b.dataset.i === st.ans) { w.querySelectorAll('.choices button').forEach(x => { x.disabled = true; if (x === b) x.classList.add('ok'); else x.classList.add('dim') }); api.right(st.okMsg); api.next() }
@@ -374,7 +374,7 @@ function renderHome() {
     const u = unlocked(i), p = has(b.id) ? 100 : Math.min(90, 100 * (S.done[b.id] || 0) / 10);
     return `<div class="stop ${i % 2 ? 'r' : ''} ${u ? '' : 'locked'} ${i === curI ? 'cur' : ''}" data-i="${i}">
       <div class="node" style="--c:var(${b.c});--p:${p}"><span class="ni">${b.ico}</span>${u ? (has(b.id) ? '<span class="lk">⭐</span>' : '') : '<span class="lk">🔒</span>'}</div>
-      <div class="plabel"><h3>${i < NB ? (i + 1) + '. ' : ''}${b.name}</h3><p>${b.desc}</p><div class="stars"><span class="${has(b.id) ? 'got' : ''}">${has(b.id) ? '⭐ Reto superado' : '☆ Reto'}</span>${S.done[b.id] ? `<span>✏️ ${S.done[b.id]} hechos</span>` : ''}</div></div></div>`
+      <div class="plabel"><h3>${i < NB ? (TM.blockNum ? TM.blockNum(b, i) : (i + 1)) + '. ' : ''}${b.name}</h3><p>${b.desc}</p><div class="stars"><span class="${has(b.id) ? 'got' : ''}">${has(b.id) ? '⭐ Reto superado' : '☆ Reto'}</span>${S.done[b.id] ? `<span>✏️ ${S.done[b.id]} hechos</span>` : ''}</div></div></div>`
   }).join('') + (BOSSES ? bonusStop(items.length) : '');
   requestAnimationFrame(drawTrail);
   $$('.stop').forEach(el => el.onclick = () => {
@@ -410,15 +410,15 @@ function fightBoss(boss) {
     onExit: where => { if (where === 'zone') openBonus(); else { BVIEW = null; show('home'); renderHome() } }
   });
 }
-function openBlock(i, mode) { BVIEW = null; CUR = i; const b = BL[i]; document.documentElement.style.setProperty('--blk', cssv(b.c)); $('#btitle').textContent = (i + 1) + '. ' + b.name; $('#bsub').textContent = b.desc; $('#tabs').style.display = ''; show('block'); Cuenta.ev('block', { b: b.id }); setMode(mode) }
-function setMode(m) { MODE = m; const b = BL[CUR]; $$('.tab').forEach(t => { t.classList.toggle('on', t.dataset.m === m); const st = t.querySelector('.st'); if (st) st.textContent = has(b.id) ? '⭐' : '' }); $('#body').scrollTop = 0; padOff(); Cuenta.ev('mode', { b: b.id, m }); if (m === 'learn') learn(0); else if (m === 'prac') practice(); else reto() }
+function openBlock(i, mode) { BVIEW = null; CUR = i; const b = BL[i]; document.documentElement.style.setProperty('--blk', cssv(b.c)); $('#btitle').textContent = (TM.blockNum ? TM.blockNum(b, i) : (i + 1)) + '. ' + b.name; $('#bsub').textContent = b.desc; $('#tabs').style.display = ''; $$('.tab[data-x]').forEach(t => t.style.display = b[t.dataset.m] ? '' : 'none'); show('block'); Cuenta.ev('block', { b: b.id }); if (!(['learn', 'prac', 'reto'].includes(mode) || b[mode])) mode = 'learn'; setMode(mode) }
+function setMode(m) { MODE = m; const b = BL[CUR]; $$('.tab').forEach(t => { t.classList.toggle('on', t.dataset.m === m); const st = t.querySelector('.st'); if (st) st.textContent = has(b.id) ? '⭐' : '' }); $('#body').scrollTop = 0; padOff(); Cuenta.ev('mode', { b: b.id, m }); if (m === 'learn') learn(0); else if (m === 'prac') practice(); else if (TM.modes && TM.modes[m] && b[m]) { RUN = null; TM.modes[m]($('#body'), b, { S, save, logQ, setMode, live: v => { RUN = v ? { live: true } : null }, home: () => { RUN = null; show('home'); renderHome() } }) } else reto() }
 $$('.tab').forEach(t => t.onclick = () => setMode(t.dataset.m));
 $('#back').onclick = () => { if (RUN && RUN.live && !confirm(BVIEW === 'fight' ? Bonus.T.leave : '¿Salir? Perderás esta ronda.')) return; RUN = null; padOff(); if (BVIEW === 'fight') return openBonus(); BVIEW = null; show('home'); renderHome() };
 
 /* entiende */
 function learn(k) {
   const b = BL[CUR], L = b.slides, c = L[k];
-  S.seen[b.id + '-' + k] = 1; save(); Cuenta.ev('card', { b: b.id, i: k, l: c.t });
+  S.seen[b.id + '-' + k] = 1; save(); Cuenta.ev('card', { b: b.id, i: k, l: c.t }); $('#body').scrollTop = 0;
   $('#body').innerHTML = `${k === 0 && b.hello ? guide('happy', b.hello) : ''}<div class="slide"><h3>${c.t}<button class="say" title="Escuchar">🔊</button></h3>${c.html}<div class="demo"></div><div class="try"></div></div>
    <div class="nav"><button class="arrow" id="prev" ${k === 0 ? 'disabled' : ''}>‹</button><div class="dots">${L.map((_, j) => `<i class="${j === k ? 'on' : S.seen[b.id + '-' + j] ? 'seen' : ''}"></i>`).join('')}</div><button class="arrow" id="next" ${k === L.length - 1 ? 'disabled' : ''}>›</button></div>
    ${k === L.length - 1 ? `<button class="big" id="topr">¡A practicar! ✏️</button>` : ''}`;
