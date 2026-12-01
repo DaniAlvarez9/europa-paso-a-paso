@@ -219,7 +219,7 @@ function exTap(lvl, only) {
     sol: `${it.t}<br>→ <b>${tg.join(' y ')}</b>. ${it.x}` };
 }
 function exSignifica() {
-  const it = pick(IT.filter(i => i.m && i.lv <= 2)), others = shuffle(IT.filter(i => i.m && i.m !== it.m && i.k !== it.k)).slice(0, 2).map(i => i.m);
+  const it = pick(IT.filter(i => i.m && i.lv <= 2)), others = shuffle([...new Set(IT.filter(i => i.m && i.m !== it.m).map(i => i.m))]).slice(0, 2);
   const ks = [it.k, ...shuffle(CORE.concat(['metonimia']).filter(k => k !== it.k && !(it.no || []).includes(k))).slice(0, 2)];
   return { skill: 'significa', label: '¿Qué significa la expresión?', title: '💬 ¿Qué quiere decir de verdad?',
     steps: [{ type: 'choice', cls: 'long', q: `<div class="chooseq">${it.t}</div>`, opts: [it.m, ...others], ans: 0, hints: ['Piensa cuándo se dice esta frase en la vida real.'], okMsg: `Y es una <b>${F[it.k].n.toLowerCase()}</b>: ${it.x}` },
@@ -377,7 +377,7 @@ window.TEMA = {
   modes: { arcade: (host, b, api) => L.arcade(host, b, api, G) },
   onEx: G.onEx, onStar: G.onStar, homeMsg: G.homeMsg, homeExtra: G.homeExtra, homeBind: G.homeBind,
   blocks: [
-    { id: 'l3', num: 3, name: 'Las figuras literarias', desc: 'Símil, metáfora, personificación, hipérbole, sinestesia, antítesis y metonimia', ico: '🎭', c: '--c4', gen: genFig, arcade: ARC_FIG,
+    { id: 'l3', num: 3, name: 'Las figuras literarias', desc: 'Símil, metáfora, personificación y 4 más', ico: '🎭', c: '--c4', gen: genFig, arcade: ARC_FIG,
       hello: 'Las figuras literarias están en los poemas… ¡y en lo que dices cada día! Aquí aprenderás a <b>reconocerlas sin liarte</b>, sobre todo la metáfora, la personificación y la hipérbole. 🔍',
       slides: [
         { t: 'Las figuras literarias 🎭', say: 'Un recurso literario, o figura, es una forma especial de usar las palabras. Les damos un sentido diferente al normal para que lo que decimos sea más bonito, más expresivo o más sorprendente. En este tema hay siete.',

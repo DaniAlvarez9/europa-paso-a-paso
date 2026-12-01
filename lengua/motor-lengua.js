@@ -142,13 +142,41 @@ function game(cfg) {
     if (st > 0) return `¡Tienes una racha de <b>${st} día${st > 1 ? 's' : ''}</b>! 🔥 Haz un poco hoy para no perderla.`;
     return '¡Hola de nuevo! ¿Empezamos una racha nueva hoy? 🔥 Con 10 ejercicios (o 5 partidas) llegas a la meta.';
   }
+  /* qué le toca ahora: el primer bloque abierto sin estrella → Entiende, Practica, Juego o Reto */
+  function nextStep(S, api) {
+    const BL = window.TEMA.blocks;
+    for (let i = 0; i < BL.length; i++) {
+      const b = BL[i]; if (!api.unlocked(i) || api.has(b.id)) continue;
+      const seen = b.slides.filter((_, k) => (S.seen || {})[b.id + '-' + k]).length, d = (S.done || {})[b.id] || 0;
+      if (seen < b.slides.length) return { ico: '💡', t: `Aprende: ${b.name}`, s: seen ? `Llevas ${seen} de ${b.slides.length} explicaciones` : 'Empieza por las explicaciones (son cortas)', go: () => api.openBlock(i, 'learn') };
+      if (d < 6) return { ico: '✏️', t: `Practica: ${b.name}`, s: `${d} de 6 ejercicios para estar lista`, go: () => api.openBlock(i, 'prac') };
+      if (b.arcade && !(((S.arc || {})[b.arcade.id] || {}).p)) return { ico: '🕹️', t: `Juega: ${b.arcade.name}`, s: '¡Una partida y te vas al Reto!', go: () => api.openBlock(i, 'arcade') };
+      return { ico: '⭐', t: `Reto: ${b.name}`, s: 'Consigue la estrella del bloque', go: () => api.openBlock(i, 'reto') };
+    }
+    if (BL.every(b => api.has(b.id)) && !(S.stars || {}).final) return { ico: '🏁', t: 'Desafío del tema', s: '10 preguntas de todo, como en el examen', go: () => { const st = document.querySelector(`.stop[data-i="${BL.length}"]`); if (st) st.click() } };
+    const g = BL.findIndex(b => b.arcade);
+    return { ico: '🕹️', t: 'Sala de juegos', s: '¡Bate tus récords y repasa jugando!', go: () => api.openBlock(Math.max(0, g), 'arcade') };
+  }
+  function intro() {
+    const ov = document.getElementById('over'), sh = document.getElementById('sheet'); if (!ov || !sh) return;
+    sh.innerHTML = `${M.MIC('wow')}<h2>¿Cómo funciona? 👋</h2>
+      <div class="howto">
+        <div><span>🗺️</span><p><b>Sigue el camino.</b> Cada parada es una parte del tema.</p></div>
+        <div><span>💡✏️🕹️⭐</span><p>En cada parada: <b>Entiende</b> (explicaciones cortas), <b>Practica</b>, <b>Juego</b> y <b>Reto</b> para ganar la estrella.</p></div>
+        <div><span>▶️</span><p>¿No sabes qué hacer? Pulsa el botón grande <b>«Tu siguiente paso»</b> y te lleva.</p></div>
+        <div><span>🎯🔥</span><p>Haz <b>10 puntos de meta al día</b> (cada ejercicio cuenta 1 y cada partida, 2) y mantendrás tu racha.</p></div>
+        <div><span>💡</span><p>¿Te atascas? Pulsa <b>Pista</b>. ¡Equivocarse está permitido: así se aprende!</p></div>
+      </div><button class="big" onclick="closeSheet()">¡Vamos! 🚀</button>`;
+    ov.classList.add('on');
+  }
   function homeExtra(S) {
     const xp = S.xp || 0, ri = rankOf(xp), r = RANKS[ri], nx = RANKS[ri + 1], st = streak(S), hoy = Math.min(GOAL, (S.days || {})[today()] || 0), med = S.med || {};
     const pr = nx ? (xp - r[0]) / (nx[0] - r[0]) : 1;
     const week = Array(7).fill(0).map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return [d, (S.days || {})[dayKey(d)] || 0] });
     const L = ['D', 'L', 'M', 'X', 'J', 'V', 'S'];
     const games = (window.TEMA.blocks || []).map((b, i) => [b, i]).filter(([b]) => b.arcade);
-    return `<div class="gym">
+    return `<button class="nextb" id="nextb"><span class="ni2"></span><div><small>▶️ Tu siguiente paso</small><b></b><em></em></div><span class="go">›</span></button>
+    <div class="gym">
       <div class="gtop">
         <div class="ring" style="--p:${100 * hoy / GOAL}"><div><b>${hoy}/${GOAL}</b><small>meta de hoy</small></div></div>
         <div class="gmid"><div class="fire ${st ? 'on' : ''}">🔥 <b>${st}</b> <span>día${st === 1 ? '' : 's'} seguido${st === 1 ? '' : 's'}</span></div>
@@ -157,10 +185,15 @@ function game(cfg) {
       <div class="rank"><span class="ri">${r[1]}</span><div style="flex:1"><div class="rl"><b>${r[2]}</b><span>${xp} puntos${nx ? ` · ${nx[0] - xp} para ${nx[2]}` : ''}</span></div><div class="rbar"><i style="width:${Math.round(100 * pr)}%"></i></div></div></div>
       ${games.length ? `<div class="hall"><h3>🕹️ Sala de juegos <small>¡bate tus récords!</small></h3>${games.map(([b, i]) => { const R = (S.arc || {})[b.arcade.id] || {}, bests = b.arcade.levels.map((_, k) => R['b' + (k + 1)] || 0), top = Math.max(0, ...bests), lvs = bests.filter((x, k) => k === 0 || bests[k - 1] >= b.arcade.levels[k - 1].pass || allLv(S)).length;
         return `<button class="mach ${R.p ? '' : 'new'}" data-i="${i}"><span class="mi">${b.arcade.ico}</span><div><b>${b.arcade.name}</b><small>${R.p ? `Récord: ${top} puntos · ${lvs} de ${b.arcade.levels.length} niveles abiertos` : `${b.name} · ¡sin estrenar!`}</small></div><span class="pl">▶ Jugar</span></button>` }).join('')}</div>` : ''}
+      <button class="howb" id="howb">❓ ¿Cómo funciona?</button>
       <details class="meds"><summary>🏅 Medallas: <b>${Object.keys(med).filter(k => MEDALS.some(m => m[0] === k)).length}/${MEDALS.length}</b> <span>ver todas</span></summary><div class="mgrid">${MEDALS.map(([id, ic, n, d]) => `<div class="${med[id] ? 'got' : ''}"><span>${med[id] ? ic : '🔒'}</span><b>${n}</b><small>${d}</small></div>`).join('')}</div></details>
     </div>`;
   }
   function homeBind(el, S, api) {
+    const n = nextStep(S, api), nb = el.querySelector('#nextb');
+    nb.querySelector('.ni2').textContent = n.ico; nb.querySelector('b').textContent = n.t; nb.querySelector('em').textContent = n.s; nb.onclick = n.go;
+    el.querySelector('#howb').onclick = intro;
+    if (!S.intro && window.Cuenta && (Cuenta.me || Cuenta.offline)) { S.intro = 1; try { localStorage.setItem(window.TEMA.key, JSON.stringify(S)) } catch (e) { } Cuenta.save(window.TEMA.app, S); setTimeout(intro, 300) }
     el.querySelectorAll('.mach').forEach(m => m.onclick = () => { const i = +m.dataset.i; if (!api.unlocked(i)) { tone(false); return alert('Este juego se abre cuando llegues a su bloque. ¡Ya queda menos!') } api.openBlock(i, 'arcade') });
   }
   return { onEx, onStar, onArcade, homeMsg, homeExtra, homeBind, streak, GOAL };
@@ -180,6 +213,8 @@ function arcade(host, b, api, G) {
   const binBtn = k => { const f = A.bins[k]; return `<button class="bin" data-k="${k}" style="--bc:${f.c}"><span>${f.ico}</span>${f.label}<small>${f.sub}</small></button>` };
   let raf = 0;
   const stop = () => { cancelAnimationFrame(raf); api.live(false) };
+  const homeBtn = '<button class="abtn alt" data-home="1">🗺️ Volver al camino</button>';
+  const bindHome = () => host.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { stop(); api.home() });
   levels();
 
   function levels() {
@@ -188,7 +223,8 @@ function arcade(host, b, api, G) {
     host.innerHTML = `<div class="arc"><div class="astart"><div class="logo">${A.ico}</div><h2>${A.name}</h2><p>${A.intro}</p>
       <div class="lvls">${A.levels.map((l, i) => { const L = i + 1, u = open(L), m = medalOf(best(L));
         return `<button class="lvb ${u ? '' : 'lock'} ${u && L === cur ? 'cur' : ''}" data-l="${L}"><span class="ln">${u ? L : '🔒'}</span><div><b>${l.name}</b><small>${u ? (best(L) ? `Récord: <b>${best(L)}</b> puntos${m < 3 ? ` · oro con ${A.medals[2]}` : ''}` : l.desc) : `Consigue ${A.levels[i - 1].pass} puntos en el nivel ${L - 1} para abrirlo`}</small></div><span class="md">${[1, 2, 3].map(k => m >= k ? MED[k] : '').join('')}</span></button>` }).join('')}</div>
-      <p style="font-size:13px;margin:8px 0 0">🥉 ${A.medals[0]} · 🥈 ${A.medals[1]} · 🥇 ${A.medals[2]} puntos</p></div></div>`;
+      <p style="font-size:13px;margin:8px 0 0">🥉 ${A.medals[0]} · 🥈 ${A.medals[1]} · 🥇 ${A.medals[2]} puntos</p>${homeBtn}</div></div>`;
+    bindHome();
     host.querySelectorAll('.lvb').forEach(el => el.onclick = () => { const L = +el.dataset.l; if (!open(L)) { tone(false); el.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300); return } howto(L) });
   }
 
@@ -198,7 +234,8 @@ function arcade(host, b, api, G) {
       <p>Van cayendo frases. Antes de que lleguen abajo, toca la cesta de su figura. Tienes <b>3 vidas</b> y <b>${SECS / 1000} segundos</b>.</p>
       <div class="ahelp">${lv.bins.map(k => `<div style="--bc:${A.bins[k].c}"><i></i><span><b>${A.bins[k].ico} ${A.bins[k].label}:</b> ${A.bins[k].help}</span></div>`).join('')}</div>
       <p style="font-size:13.5px">⚡ Rápida = +5 · 🔥 5 seguidas = puntos ×2 · 10 seguidas = ×3 y ❤️ extra</p>
-      <button class="abtn" id="go">▶️ ¡Empezar!</button><button class="abtn alt" id="lv">← Niveles</button></div></div>`;
+      <button class="abtn" id="go">▶️ ¡Empezar!</button><button class="abtn alt" id="lv">← Elegir otro nivel</button>${homeBtn}</div></div>`;
+    bindHome();
     host.querySelector('#go').onclick = () => play(L);
     host.querySelector('#lv').onclick = levels;
     Cuenta.ev('arcade-open', { b: b.id, g: A.id, lv: L });
@@ -207,19 +244,31 @@ function arcade(host, b, api, G) {
   function play(L) {
     const lv = A.levels[L - 1], keys = lv.bins;
     const pool = A.items.filter(it => keys.includes(it.k) && (it.lv || 1) <= (lv.maxLv || 3) && !(it.no || []).some(x => keys.includes(x)));
-    host.innerHTML = `<div class="arc"><div class="ahud"><span class="lv" id="hp"></span><span class="cb" id="cb"></span><span class="sc" id="sc">0</span></div><div class="atime"><i id="tb"></i></div>
+    host.innerHTML = `<div class="arc"><div class="ahud"><button class="pz" id="pz" aria-label="Pausa"><i></i><i></i></button><span class="lv" id="hp"></span><span class="cb" id="cb"></span><span class="sc" id="sc">0</span></div><div class="atime"><i id="tb"></i></div>
       <div class="sky" id="sky"></div><div class="bins n${keys.length}">${keys.map(binBtn).join('')}</div></div>`;
     const arc = host.querySelector('.arc'), sky = host.querySelector('#sky'), hp = host.querySelector('#hp'), sc = host.querySelector('#sc'), cb = host.querySelector('#cb'), tb = host.querySelector('#tb');
     let lives = 3, score = 0, combo = 0, maxCombo = 0, ok = 0, bad = 0, gameT = 0, state = 'count', it = null, el = null, cardT = 0, dur = 1, last = 0, queue = shuffle(pool), qi = 0, recent = [];
     const miss = [];
     const prev = best(L);
     const hud = () => { hp.textContent = '❤️'.repeat(lives) + '🖤'.repeat(Math.max(0, 3 - lives)); sc.textContent = score; const m = combo >= 10 ? 3 : combo >= 5 ? 2 : 1; cb.textContent = `🔥 ${combo}${m > 1 ? ' · ×' + m : ''}`; cb.classList.toggle('on', combo >= 3) };
-    hud(); api.live(true);
+    hud(); api.live(false);
+    const alive = () => arc.isConnected;
+    let paused = null;
+    host.querySelector('#pz').onclick = () => {
+      if (state !== 'fall' && state !== 'count') return;
+      paused = state; state = 'paused';
+      const pb = document.createElement('div'); pb.className = 'banner pausa';
+      pb.innerHTML = `<big>⏸️ Pausa</big><button class="abtn" id="pgo">▶️ Seguir jugando</button><button class="abtn alt2" id="plv">Elegir otro nivel</button><button class="abtn alt2" id="phm">🗺️ Volver al camino</button>`;
+      sky.appendChild(pb);
+      pb.querySelector('#pgo').onclick = () => { pb.remove(); state = paused; paused = null; last = performance.now() };
+      pb.querySelector('#plv').onclick = levels;
+      pb.querySelector('#phm').onclick = () => { stop(); api.home() };
+    };
     const popAt = (txt, x, y, col) => { const p = document.createElement('div'); p.className = 'pop'; p.textContent = txt; p.style.left = x + 'px'; p.style.top = y + 'px'; if (col) p.style.color = col; sky.appendChild(p); setTimeout(() => p.remove(), 900) };
     const nextItem = () => { for (let g = 0; g < 20; g++) { if (qi >= queue.length) { queue = shuffle(pool); qi = 0 } const c = queue[qi++]; if (!recent.includes(c.t) || pool.length < 6) { recent.push(c.t); if (recent.length > 5) recent.shift(); return c } } return pick(pool) };
     // cuenta atrás
     let n = 3; const cnt = document.createElement('div'); cnt.className = 'cnt'; arc.appendChild(cnt);
-    const tick = () => { if (!host.isConnected) return stop(); if (n > 0) { cnt.textContent = n; cnt.style.animation = 'none'; void cnt.offsetWidth; cnt.style.animation = ''; tone(true); n--; setTimeout(tick, 650) } else { cnt.textContent = '¡Ya!'; tone(true, true); setTimeout(() => { cnt.remove(); next(); last = performance.now(); raf = requestAnimationFrame(frame) }, 450) } };
+    const tick = () => { if (!alive()) return stop(); if (state === 'paused') return setTimeout(tick, 200); if (n > 0) { cnt.textContent = n; cnt.style.animation = 'none'; void cnt.offsetWidth; cnt.style.animation = ''; tone(true); n--; setTimeout(tick, 650) } else { cnt.textContent = '¡Ya!'; tone(true, true); setTimeout(() => { cnt.remove(); next(); last = performance.now(); raf = requestAnimationFrame(frame) }, 450) } };
     tick();
 
     function next() {
@@ -229,7 +278,7 @@ function arcade(host, b, api, G) {
       state = 'fall';
     }
     function frame(now) {
-      if (!host.isConnected) return stop();
+      if (!alive()) return stop();
       const dt = Math.min(100, now - last); last = now;
       if (state === 'fall') {
         gameT += dt; cardT += dt;
@@ -252,7 +301,7 @@ function arcade(host, b, api, G) {
         if ((combo === 10 || combo === 20) && lives < 3) { lives++; setTimeout(() => popAt('❤️ +1', r0.width / 2 - 30, r.top - r0.top + 30, '#ff7aa8'), 250) }
         tone(true, combo % 5 === 0);
         el.classList.add('gone'); el.style.transform = 'translate(-50%,40px) scale(.6)'; const old = el; setTimeout(() => old.remove(), 360);
-        state = 'gap'; hud(); setTimeout(() => { if (state === 'gap' && host.isConnected) next() }, 260);
+        state = 'gap'; hud(); setTimeout(() => { if (state === 'gap' && alive()) next() }, 260);
       } else miss1(k, bt);
     }));
     function miss1(k, bt) {
@@ -263,12 +312,12 @@ function arcade(host, b, api, G) {
       const bn = document.createElement('div'); bn.className = 'banner wrong';
       bn.innerHTML = `<big>${k ? '❌ ¡Era ' : '⏰ ¡Se te escapó! Era '}${f.ico} ${f.label}!</big>«${plain(it.t)}»<br><span style="font-weight:700;color:#4b5563">${it.why}</span><div style="font-size:12px;color:#9b9384;margin-top:6px">${lives ? 'Toca para seguir' : 'Toca para ver tu resultado'}</div>`;
       sky.appendChild(bn);
-      let gone = false; const go = () => { if (gone || !host.isConnected) return; gone = true; bn.remove(); el.remove(); if (bt) bt.classList.remove('miss'); right.classList.remove('right'); if (!lives || gameT >= SECS) end(); else next() };
+      let gone = false; const go = () => { if (gone || !alive()) return; gone = true; bn.remove(); el.remove(); if (bt) bt.classList.remove('miss'); right.classList.remove('right'); if (!lives || gameT >= SECS) end(); else next() };
       setTimeout(() => { bn.onclick = go; arc.addEventListener('pointerdown', go, { once: true }) }, 900);
       setTimeout(go, 5200);
     }
     function end() {
-      if (state === 'end') return; state = 'end'; stop();
+      if (state === 'end' || !alive()) return; state = 'end'; stop();
       const rec = score > prev, medal = medalOf(score), unlockNext = L < NL && prev < lv.pass && score >= lv.pass;
       if (rec) R['b' + L] = score; R.p = (R.p || 0) + 1;
       G.onArcade(S, { sc: score, rec, prev, combo: maxCombo, medal }); api.save();
@@ -283,7 +332,8 @@ function arcade(host, b, api, G) {
         ${unlockNext ? `<div class="rec" style="background:#7ef0b0;color:#0c4a2a">🔓 ¡Has abierto el nivel ${L + 1}!</div>` : L < NL && !open(L + 1) ? `<p>Consigue <b>${lv.pass}</b> puntos para abrir el nivel ${L + 1}.</p>` : ''}
         ${rv.length ? `<div class="rev"><h4>📚 Repasa las que fallaste</h4>${rv.map(m => `<div>«${plain(m.it.t)}» → <b>${A.bins[m.it.k].ico} ${A.bins[m.it.k].label}</b>. ${m.it.why}</div>`).join('')}</div>` : `<p>¡Sin ningún fallo! 🌟</p>`}
         ${unlockNext ? `<button class="abtn" id="nx">⬆️ Jugar el nivel ${L + 1}</button>` : ''}<button class="abtn ${unlockNext ? 'alt' : ''}" id="again">🔁 Otra partida</button><button class="abtn alt" id="lvs">Elegir nivel</button>
-        ${bad >= 3 ? `<button class="abtn alt" id="th">💡 Repasar la explicación</button>` : ''}</div></div>`;
+        ${bad >= 3 ? `<button class="abtn alt" id="th">💡 Repasar la explicación</button>` : ''}${homeBtn}</div></div>`;
+      bindHome();
       host.querySelector('#again').onclick = () => howto(L);
       host.querySelector('#lvs').onclick = levels;
       if (host.querySelector('#nx')) host.querySelector('#nx').onclick = () => howto(L + 1);
