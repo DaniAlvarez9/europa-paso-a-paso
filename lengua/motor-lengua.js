@@ -144,8 +144,11 @@ function game(cfg) {
   }
   /* qué le toca ahora: el primer bloque abierto sin estrella → Entiende, Practica, Juego o Reto */
   function nextStep(S, api) {
-    const BL = window.TEMA.blocks;
-    for (let i = 0; i < BL.length; i++) {
+    const BL = window.TEMA.blocks, pr = window.TEMA.priority || BL.map(b => b.id);
+    const idx = pr.map(id => BL.findIndex(b => b.id === id)).filter(i => i >= 0).concat(BL.map((_, i) => i)).filter((v, k, a) => a.indexOf(v) === k);
+    const started = i => { const b = BL[i]; return b.slides.some((_, k) => (S.seen || {})[b.id + '-' + k]) || ((S.done || {})[b.id] || 0) > 0 };
+    const order = idx.filter(started).concat(idx.filter(i => !started(i)));   /* primero lo que ya ha empezado */
+    for (const i of order) {
       const b = BL[i]; if (!api.unlocked(i) || api.has(b.id)) continue;
       const seen = b.slides.filter((_, k) => (S.seen || {})[b.id + '-' + k]).length, d = (S.done || {})[b.id] || 0;
       if (seen < b.slides.length) return { ico: '💡', t: `Aprende: ${b.name}`, s: seen ? `Llevas ${seen} de ${b.slides.length} explicaciones` : 'Empieza por las explicaciones (son cortas)', go: () => api.openBlock(i, 'learn') };
@@ -208,6 +211,7 @@ function arcade(host, b, api, G) {
   const A = b.arcade, S = api.S; S.arc = S.arc || {}; const R = S.arc[A.id] = S.arc[A.id] || {};
   const MED = ['', '🥉', '🥈', '🥇'], NL = A.levels.length, SECS = (A.secs || 60) * 1000;
   const best = L => R['b' + L] || 0;
+  const lab = k => A.bins[k].label.replace(/&shy;/g, '');
   const open = L => L === 1 || best(L - 1) >= A.levels[L - 2].pass || allLv(S);
   const medalOf = sc => sc >= A.medals[2] ? 3 : sc >= A.medals[1] ? 2 : sc >= A.medals[0] ? 1 : 0;
   const binBtn = k => { const f = A.bins[k]; return `<button class="bin" data-k="${k}" style="--bc:${f.c}"><span>${f.ico}</span>${f.label}<small>${f.sub}</small></button>` };
@@ -321,7 +325,7 @@ function arcade(host, b, api, G) {
       const rec = score > prev, medal = medalOf(score), unlockNext = L < NL && prev < lv.pass && score >= lv.pass;
       if (rec) R['b' + L] = score; R.p = (R.p || 0) + 1;
       G.onArcade(S, { sc: score, rec, prev, combo: maxCombo, medal }); api.save();
-      Cuenta.ev('arcade', { b: b.id, g: A.id, l: A.name, lv: L, sc: score, ok, bad, rec, best: Math.max(prev, score), combo: maxCombo, miss: miss.slice(0, 8).map(m => plain(m.it.t) + ' → ' + A.bins[m.it.k].label + (m.k ? ' (puso ' + A.bins[m.k].label + ')' : ' (se le escapó)')) });
+      Cuenta.ev('arcade', { b: b.id, g: A.id, l: A.name, lv: L, sc: score, ok, bad, rec, best: Math.max(prev, score), combo: maxCombo, miss: miss.slice(0, 8).map(m => plain(m.it.t) + ' → ' + lab(m.it.k) + (m.k ? ' (puso ' + lab(m.k) + ')' : ' (se le escapó)')) });
       if (rec || medal === 3) { confetti(); tone(true, true) }
       const seen = new Set(), rv = miss.filter(m => !seen.has(m.it.t) && seen.add(m.it.t)).slice(0, 6);
       host.innerHTML = `<div class="arc"><div class="aend">

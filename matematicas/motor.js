@@ -353,7 +353,7 @@ const BOSSES = TM.bonus && window.Bonus ? TM.bonus.bosses : null;
 if (BOSSES && TM.bonus.lang) Bonus.lang(TM.bonus.lang);
 const has = id => !!S.stars[id];
 const TSTARS = NB + 1;
-function unlocked(i) { if (S.unlockAll || i === 0) return true; if (i === NB) return BL.every(b => has(b.id)); return has(BL[i - 1].id) || (S.done[BL[i - 1].id] || 0) >= 8 }
+function unlocked(i) { if (S.unlockAll || i === 0 || (TM.allOpen && i < NB)) return true; if (i === NB) return BL.every(b => has(b.id)); return has(BL[i - 1].id) || (S.done[BL[i - 1].id] || 0) >= 8 }
 
 /* ---------- pantallas ---------- */
 function show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); padOff() }
