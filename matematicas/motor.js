@@ -122,6 +122,7 @@ function solveAll(s) { let T = tokenize(s); const steps = []; let guard = 0; whi
 /* ---------- teclado ---------- */
 const Pad = { el: null, slots: [], cur: 0, onGo: null, extra: null };
 function padInit() {
+  if (Pad.el) return;
   const p = document.createElement('div'); p.className = 'pad'; p.id = 'pad';
   p.innerHTML = `<div class="in">${[7, 8, 9, '⌫', 4, 5, 6, 'sw', 1, 2, 3, 'go', 'x', 0, 'x2', 'go2'].map(k => k === 'x' || k === 'x2' || k === 'go2' ? '<span></span>' : `<button data-k="${k}" class="${k === 'go' ? 'go' : (k === '⌫' || k === 'sw') ? 'fn' : ''}" ${k === 'go' ? 'style="grid-row:span 2"' : ''}>${k === 'go' ? '✓' : k === 'sw' ? '⇅' : k}</button>`).join('')}</div>`;
   document.body.appendChild(p); Pad.el = p;
@@ -559,6 +560,6 @@ window.__test = { get S() { return S }, BL, runExercise, setMode, openBlock, ope
 window.M = { P, R, mx, fmt, rnd, pick, shuffle, solveAll, tokenize, allowed, calc, subOf, applyOp, runExercise, MIC,
   /* para que un tema añada sus propios tipos de paso y demos */
   addType: (n, f) => { TYPES[n] = f }, addDemo: (n, f) => { DEMOS_EXT[n] = f },
-  ui: { slot, val, padOn, padOff, focusSlot, tone, guide, CALM, confetti } };
+  ui: { slot, val, padOn, padOff, focusSlot, tone, guide, CALM, confetti, padInit } };
 window.startMates = startApp;
 })();

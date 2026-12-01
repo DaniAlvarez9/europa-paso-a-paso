@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mini examen · Mates · Estudia con Laura</title>
+<meta name="theme-color" content="#1f3a5f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../motor.css">
+<style>
+:root{--blk:#1f3a5f}
+.scr{display:none;height:100dvh;flex-direction:column;max-width:760px;margin:0 auto}
+.scr.on{display:flex}
+#home,#result{overflow-y:auto;padding:22px 16px 28px}
+#home h1,#result h1{font-size:31px;line-height:1.05;margin:4px 0 10px;letter-spacing:-.5px}
+#home h1 span{color:#d9467a}
+.exams{display:grid;gap:10px;margin:6px 0 14px}
+.exc{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 2px 0 var(--line);width:100%}
+.exc:active{transform:scale(.98)}
+.exc .ei{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-family:Fredoka;font-size:26px;font-weight:700;color:#fff;background:var(--c)}
+.exc h3{margin:0;font-size:19px}.exc p{margin:2px 0 0;font-size:13px;color:var(--muted);font-weight:700}
+.exc .best{margin-left:auto;text-align:center;font-family:Fredoka;font-weight:700;font-size:22px;min-width:56px}
+.exc .best small{display:block;font-family:Nunito;font-size:10.5px;color:var(--muted);font-weight:800}
+.tips{background:#fff8dc;border:1px solid #f1e3a6;border-radius:18px;padding:12px 14px;color:#5b4a12;font-weight:700;font-size:14.5px;line-height:1.45}
+.tips h3{margin:0 0 6px;font-size:17px;color:#5b4a12}
+.tips ol{margin:0;padding-left:20px}.tips li{margin:3px 0}
+/* examen */
+.etop{display:flex;align-items:center;gap:10px;padding:12px 12px 6px}
+.etop .ttl small{display:block}
+.qdots{display:flex;gap:4px;padding:0 12px 8px;flex-wrap:wrap}
+.qdots button{flex:1;min-width:24px;height:30px;border-radius:9px;background:#efe9dd;font-family:Fredoka;font-weight:600;font-size:14px;color:#8a8172}
+.qdots button.done{background:#cfe0fb;color:#1f3a5f}.qdots button.cur{background:var(--blk);color:#fff}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 2px 0 var(--line);animation:pop .2s ease-out}
+.qtag{display:inline-block;font-size:12px;font-weight:800;color:var(--blk);background:#e4ecf7;border-radius:99px;padding:3px 10px;margin-bottom:6px}
+.qpts{float:right;font-size:12px;font-weight:800;color:var(--muted)}
+.qtitle{font-family:Fredoka,Nunito,sans-serif;font-size:19px;line-height:1.35;margin:4px 0 10px}
+.qtitle .expr{display:block;font-size:26px;text-align:center;margin:14px 0 6px;line-height:1.6}
+.qtitle .expr sup.tk{padding:0 1px;vertical-align:.8em}
+.part{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-family:Fredoka;font-size:22px;font-weight:600;margin:20px 0 10px}
+.part .lbl{font-size:18px}
+.part .choices{margin:0}
+.part .choices button.on{background:var(--blk);color:#fff;border-color:var(--blk)}
+.paper{font-size:13px;color:var(--muted);font-weight:700;text-align:center;margin-top:6px}
+.enav{display:flex;gap:8px;margin-top:12px}
+.enav .big{margin-top:0}
+.clock{font-family:Fredoka;font-weight:600;color:var(--muted);font-size:15px}
+/* resultado */
+.stamp{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.stamp .nota{font-family:Fredoka;font-size:64px;font-weight:700;line-height:1;color:var(--c)}
+.stamp .nota small{font-size:26px;color:var(--muted)}
+.stamp .lab{display:inline-block;margin-top:6px;font-family:Fredoka;font-size:22px;font-weight:700;color:#fff;background:var(--c);border-radius:12px;padding:3px 14px;transform:rotate(-3deg)}
+.stamp p{margin:8px 0 0;font-weight:700;color:var(--muted)}
+.rlist{display:grid;gap:8px;margin:14px 0}
+.ritem{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ritem summary{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;list-style:none;font-weight:800}
+.ritem summary::-webkit-details-marker{display:none}
+.ritem .rk{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px}
+.ritem.r-ok .rk{background:#e3f6ea}.ritem.r-half .rk{background:#fff3c4}.ritem.r-no .rk{background:#fdecec}.ritem.r-no{border-color:#f5c2c3}.ritem.r-half{border-color:#f1e3a6}
+.ritem .rp{margin-left:auto;font-family:Fredoka;font-weight:600;color:var(--muted);white-space:nowrap}
+.ritem .rb{padding:0 12px 12px;font-size:15px;line-height:1.5}
+.ritem .rb .box{margin:6px 0}
+.yours{color:#9b1c1f;font-weight:800}.right{color:#1d6b3e;font-weight:800}
+.topics{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.topics a{font-size:13px;font-weight:800;background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px;box-shadow:0 2px 0 var(--line)}
+</style>
+</head>
+<body>
+<section id="home" class="scr on">
+  <a class="tohub" href="../../#matematicas">← Matemáticas</a>
+  <h1>Mini <span>examen</span> 📝</h1>
+  <div id="hguide"></div>
+  <div class="exams" id="exams"></div>
+  <div class="tips"><h3>💡 Cómo hacerlo como en el examen de verdad</h3><ol>
+    <li>Ten a mano <b>papel y lápiz</b>: haz las cuentas en el cuaderno y escribe aquí solo el resultado.</li>
+    <li>Empieza por las preguntas que mejor sabes. Si una se te atasca, <b>pasa a la siguiente</b> y vuelve luego.</li>
+    <li><b>Comprueba</b>: la prueba de la división, multiplica la descomposición, mira si el resultado tiene sentido.</li>
+    <li>En los problemas: <b>Datos, Operación y Solución</b>.</li>
+    <li>No verás si está bien hasta que <b>entregues</b>. ¡Como en clase!</li></ol></div>
+</section>
+<section id="exam" class="scr">
+  <div class="etop"><button class="back" id="eback" aria-label="Salir">←</button><div class="ttl" style="flex:1"><h2 id="etitle" style="margin:0;font-size:20px"></h2><small class="clock" id="clock">⏱️ 0 min</small></div></div>
+  <div class="qdots" id="qdots"></div>
+  <div class="body" id="body"></div>
+</section>
+<section id="result" class="scr"></section>
+<div class="overlay" id="over"><div class="sheet" id="sheet"></div></div>
+<script src="/shared/cuenta.js"></script>
+<script src="../motor.js"></script>
+<script src="examen.js"></script>
+</body>
+</html>
