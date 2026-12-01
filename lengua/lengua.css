@@ -183,3 +183,44 @@ mark.b{background:#cfe3ff}mark.g{background:#c9f0d8}mark.p{background:#f8d2e2}
 .pz i{width:4px;height:13px;border-radius:2px;background:#fff}
 .banner.pausa{background:#24173f;color:#fff;border:2px solid #ffd34d}
 .abtn.alt2{background:#ffffff1c;color:#fff;box-shadow:none;border:1px solid #ffffff44}
+
+/* el nombre */
+.gapl{display:inline-block;border-bottom:3px solid var(--blk);min-width:46px;margin:0 3px;color:transparent}
+.rz{background:#cfe3ff;border-radius:5px;padding:0 3px;font-weight:800}.af{background:#ffd7e4;border-radius:5px;padding:0 3px;font-weight:800;margin-left:1px}
+.mini{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px}.mini span{background:#fff;border:1px solid #b8e6c9;border-radius:99px;padding:2px 9px;font-size:13px;font-weight:800}.mini i{font-style:normal;color:var(--muted)}
+.atree{display:grid;gap:6px;margin:8px 0}
+.arow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.adown{text-align:right;font-weight:800;font-size:12.5px;color:var(--muted);padding-right:18%}
+.tb{border-radius:14px;padding:8px 6px;text-align:center;border:2px solid;font-family:Fredoka,Nunito,sans-serif;line-height:1.15;transition:transform .15s}
+.tb b{display:block;font-size:15.5px;font-weight:600}.tb small{display:block;font-family:Nunito;font-size:12.5px;font-weight:800;color:#5b6470}
+.tb.on{transform:scale(1.05);box-shadow:0 0 0 3px #ffd34d}
+.tb.t-sus{background:#f7c4c1;border-color:#e0484d;color:#9b1c1f;width:60%;margin:0 auto}
+.tb.t-pro,.tb.t-com{background:#f6c8f0;border-color:#c43bb0;color:#8c1d7e}
+.tb.t-abs,.tb.t-con{background:#c9f0c9;border-color:#3c9a3c;color:#1d6b1d}
+.tb.t-inc,.tb.t-cnt{background:#cfe6fb;border-color:#2f6fd6;color:#1d4f9e}
+.tb.t-ind,.tb.t-col{background:#f7c4c1;border-color:#e0484d;color:#9b1c1f}
+.arow .tb:nth-child(2){order:0}
+.tinfo{background:#fff8dc;border:1px solid #f1e3a6;border-radius:12px;padding:8px 10px;font-weight:700;font-size:15px;line-height:1.4;min-height:44px}
+
+/* hiperónimos */
+.hipb{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin:6px 0;text-align:center}
+.hipb b{display:inline-block;background:#c9f0c9;border:2px solid #3c9a3c;color:#1d6b1d;border-radius:10px;padding:2px 12px;font-family:Fredoka;font-size:16px}
+.hipb div{display:flex;justify-content:center;gap:6px;margin-top:6px;flex-wrap:wrap;position:relative}
+.hipb span{background:#cfe6fb;border:1px solid #2f6fd6;color:#1d4f9e;border-radius:99px;padding:2px 10px;font-weight:800;font-size:14px}
+.bins.n3 .bin small,.bins.n3 .bin{hyphens:manual}
+.bins.n3 .bin{font-size:14.5px;padding:9px 4px 8px}
+
+/* mapa de España */
+.mapa{display:block;width:100%;max-width:440px;margin:6px auto;background:#eaf4fb;border-radius:16px;border:1px solid var(--line)}
+.mapa .caja{fill:#dcecf7;stroke:#9fb7c9;stroke-dasharray:5 4}
+.mapa .cc{fill:#f7f2e8;stroke:#7d8a96;stroke-width:1;cursor:pointer;transition:fill .15s}
+.mapa .cc:hover{fill:#fff3c4}
+.mapa .cc.ok{fill:#7ed6a0!important}.mapa .cc.no{fill:#f5a3a5!important}.mapa .cc.hint{animation:mhint 1s ease-in-out infinite}
+@keyframes mhint{50%{fill:#ffd34d}}
+.mapa .cc.sel{fill:#e0484d}.mapa .cc.sel2{stroke:#1f2a37;stroke-width:2.5}
+.mapa.mini{max-width:260px;pointer-events:none}
+.mapn{text-align:center;font-weight:800;font-size:15px;min-height:22px}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}
+.leyenda span{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.leyenda i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.bins.n4 .bin{font-size:15px}

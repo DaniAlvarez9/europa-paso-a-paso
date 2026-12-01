@@ -357,5 +357,62 @@ window.BONUS_REG = [
 }
 }
 ]
+},
+{
+"app": "len-t3",
+"key": "laura-len-t3-v1",
+"href": "lengua/tema-3/",
+"materia": "Lengua",
+"tema": "Tema 3",
+"bosses": [
+{
+"id": "len-metamorfo",
+"name": "Metamorfo",
+"sub": "metáfora, personificación e hipérbole (la gran trampa)",
+"mon": {
+"c": "#d1406e",
+"shape": "blob",
+"eyes": 2,
+"top": "horns",
+"sym": "🎭"
+}
+},
+{
+"id": "len-hachazo",
+"name": "Don Hachazo",
+"sub": "el género: el hacha, el águila, yerno → nuera…",
+"mon": {
+"c": "#e07a10",
+"shape": "box",
+"eyes": 2,
+"top": "crown",
+"sym": "🪓"
+}
+},
+{
+"id": "len-plurax",
+"name": "Plúrax",
+"sub": "plurales con trampa: álbumes, cafés, coches cama…",
+"mon": {
+"c": "#7a52c7",
+"shape": "ghost",
+"eyes": 2,
+"top": "antenna",
+"sym": "➕"
+}
+},
+{
+"id": "len-colectron",
+"name": "Colectrón",
+"sub": "el árbol del sustantivo: individual o colectivo",
+"mon": {
+"c": "#119c8f",
+"shape": "egg",
+"eyes": 1,
+"top": "leaf",
+"sym": "🌳"
+}
+}
+]
 }
 ];
