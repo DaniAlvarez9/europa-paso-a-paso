@@ -516,7 +516,16 @@ function homeExtra(S) {
   S.civv = S.civv || {}; const fresh = built.find(k => !S.civv[k]);
   const reyes = S.reyes || {}, nk = Object.keys(G.KINGS).filter(k => reyes[k]).length;
   const days = Math.ceil((new Date(2026, 11, 9) - new Date().setHours(0, 0, 0, 0)) / 864e5);
-  return `${days > 0 && days <= 14 ? `<div class="exam">📅 Examen de Historia: <b>${days === 1 ? '¡mañana!' : `dentro de ${days} días`}</b> (9 de diciembre)</div>` : ''}
+  const BL = window.TEMA.blocks, NB = BL.length, has = id => !!(S.stars || {})[id];
+  const open = i => S.unlockAll || i === 0 || (i === NB ? BL.every(b => has(b.id)) : has(BL[i - 1].id) || ((S.done || {})[BL[i - 1].id] || 0) >= 8);
+  const items = BL.concat([{ id: 'final', name: 'Desafío del tema', ico: '🏁' }]);
+  let ci = items.findIndex((b, i) => open(i) && !has(b.id)); const allDone = ci < 0;
+  const left = items.filter(b => !has(b.id)).length, perDay = days > 0 ? Math.ceil(left / days) : left;
+  const cur = allDone ? null : items[ci], started = cur && (S.seen || {})[cur.id + '-0'];
+  const cta = allDone ? `<button class="cta done" data-i="final"><span class="ci">🏆</span><span class="ct"><small>¡Tema completado!</small><b>Repasa con la Zona Bonus o el Simulacro</b></span><span class="cgo">▶</span></button>`
+    : `<button class="cta" data-i="${ci}"><span class="ci">${cur.ico}</span><span class="ct"><small>${started ? 'Continúa por aquí' : (ci === 0 ? 'Empieza por aquí' : 'Siguiente paso')}</small><b>${ci < NB ? (ci + 1) + '. ' : ''}${cur.name}</b></span><span class="cgo">▶</span></button>`;
+  return `${days > 0 && days <= 14 ? `<div class="exam">📅 Examen de Historia: <b>${days === 1 ? '¡mañana!' : `dentro de ${days} días`}</b> (9 de diciembre)${left ? `<br><small>Plan: ${perDay <= 1 ? '<b>1 bloque al día</b>' : `<b>${perDay} bloques al día</b>`} y llegas con todo preparado.</small>` : '<br><small>¡Lo tienes todo! Repasa un poco cada día.</small>'}</div>` : ''}
+  ${cta}<button class="howto" id="howto">❓ ¿Cómo funciona?</button>
   <div class="civ"><div class="civh"><span>🏛️ Tu civilización</span><b>${G.sceneTitle(n)}</b></div><div class="scw">${G.scene(built, { fresh })}</div>
     <div class="civn">${next ? `Consigue la ⭐ de <b>${NAMES[next[0]]}</b> y construirás ${next[1]}.` : '¡Has construido un imperio legendario! 🏆'}</div>
     <div class="civp"><i style="width:${Math.round(100 * n / 11)}%"></i></div></div>
@@ -524,7 +533,25 @@ function homeExtra(S) {
     <p class="mini">${nk < 5 ? 'Consigue cromos acertando a la primera los «¿Quién soy?» del bloque 6.' : '¡Álbum completo! Conoces a todos los grandes reyes de Mesopotamia. 👑'}</p></div>`;
 }
 function persist(S) { try { localStorage.setItem('laura-his-t2-v1', JSON.stringify(S)) } catch (e) { } Cuenta.save('his-t2', S) }
+const TOUR = [
+  ['🗺️', 'Sigue el camino', 'Toca el botón grande naranja <b>▶</b> y te llevo siempre al bloque que te toca. Los bloques se abren uno detrás de otro.'],
+  ['💡✏️⭐', 'Tres pasos en cada bloque', '<b>💡 Entiende</b>: lee y toca los dibujos. <b>✏️ Practica</b>: ejercicios sin presión, con 💡 pistas. <b>⭐ Reto</b>: ¡gana la estrella del bloque!'],
+  ['🏛️', 'Tu civilización crece', 'Cada ⭐ construye algo nuevo en tu ciudad: casas, murallas, un zigurat… ¡hasta un imperio! Y en el bloque 6 ganas los <b>cromos de los reyes</b>.'],
+  ['🎁', 'Zona Bonus', 'Cuando quieras repasar, lucha contra los jefes de la Zona Bonus. Vuelven a los pocos días para ver si te acuerdas.']
+];
+function tour(S, k = 0) {
+  const o = document.getElementById('over'), sh = document.getElementById('sheet'), t = TOUR[k], last = k === TOUR.length - 1;
+  sh.innerHTML = `<div class="tour"><div class="te">${t[0]}</div><h2>${t[1]}</h2><p>${t[2]}</p><div class="tdots">${TOUR.map((_, j) => `<i class="${j === k ? 'on' : ''}"></i>`).join('')}</div>
+    <button class="big" id="tnx">${last ? '¡Vamos allá! 🚀' : 'Siguiente →'}</button>${k ? '<button class="big alt" id="tpv">← Atrás</button>' : ''}</div>`;
+  o.classList.add('on');
+  sh.querySelector('#tnx').onclick = () => { if (last) { S.tour = 1; persist(S); o.classList.remove('on'); Cuenta.ev('tour') } else tour(S, k + 1) };
+  if (k) sh.querySelector('#tpv').onclick = () => tour(S, k - 1);
+}
 function homeBind(el, S) {
+  const cta = el.querySelector('.cta');
+  if (cta) cta.onclick = () => { const i = cta.dataset.i, st = document.querySelector(`.stop[data-i="${i === 'final' ? 'bonus' : i}"]`) || document.querySelector('.stop.cur'); if (st) st.click(); Cuenta.ev('cta', { i }) };
+  el.querySelector('#howto').onclick = () => tour(S);
+  if (!S.tour && !document.getElementById('over').classList.contains('on')) setTimeout(() => { if (!S.tour && !document.getElementById('over').classList.contains('on')) tour(S) }, 700);
   el.querySelectorAll('.kslot').forEach(b => b.onclick = () => {
     const k = b.dataset.k, K = G.KINGS[k], got = (S.reyes || {})[k];
     const o = document.getElementById('over'), sh = document.getElementById('sheet');
