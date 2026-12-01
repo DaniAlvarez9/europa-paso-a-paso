@@ -263,7 +263,7 @@ async function detail(u,tab){
       <label class="switch"><input type="checkbox" id="ud" ${cd.unlockAll?'checked':''}> Mates · Divisibilidad (m.c.m. y m.c.d.): todos los bloques abiertos</label><br>
       <label class="switch"><input type="checkbox" id="uc" ${cc.unlockAll?'checked':''}> Mates · Cálculo mental y divisiones: todos los bloques abiertos</label><br>
       <label class="switch"><input type="checkbox" id="um" ${cm.unlockAll?'checked':''}> Música · Sound: todos los bloques abiertos</label><br>
-      <label class="switch"><input type="checkbox" id="ul" ${cl.unlockAll?'checked':''}> Lengua · Tema 3: todos los bloques y niveles de juego abiertos</label>
+      <label class="switch"><input type="checkbox" id="ul" ${cl.unlockAll?'checked':''}> Lengua · Tema 3: todos los bloques abiertos (los niveles del juego se abren jugando)</label>
       <p class="muted" style="margin:8px 0 0">Si está desactivado, cada bloque se abre al ganar las estrellas del anterior (en Mates, también tras 8 ejercicios de práctica). Se aplica la próxima vez que abra la web.</p></div>
       <div class="card"><h2>🔑 Cambiar PIN</h2><div class="form" style="grid-template-columns:140px auto;display:grid;align-items:end"><div><label>Nuevo PIN</label><input id="pin" inputmode="numeric" maxlength="4"></div><div><button class="btn" id="pinb">Guardar</button></div></div><div class="err" id="pine"></div></div>
       <div class="card"><h2>♻️ Empezar de cero</h2><p class="muted" style="margin:0 0 8px">Borra estrellas, cromos y récord (el historial de actividad se mantiene).</p>

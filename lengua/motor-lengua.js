@@ -106,6 +106,8 @@ M.addType('order', (w, st, api) => {
 /* =====================================================================================
    Gamificación: puntos, rangos, meta diaria, racha y medallas
    ===================================================================================== */
+/* los niveles del juego se abren jugando; «abrir todo» solo los abre para la cuenta de tutor (para revisar) */
+const allLv = S => !!S.unlockAll && !!(window.Cuenta && Cuenta.me && Cuenta.me.tutor);
 function game(cfg) {
   const GOAL = cfg.goal || 10, RANKS = cfg.ranks, MEDALS = cfg.medals;
   const streak = S => { const D = S.days || {}; let n = 0; const d = new Date(); if (!(D[dayKey(d)] >= 1)) d.setDate(d.getDate() - 1); while (D[dayKey(d)] >= 1) { n++; d.setDate(d.getDate() - 1) } return n };
@@ -153,7 +155,7 @@ function game(cfg) {
           <div class="week">${week.map(([d, n]) => `<i class="${n >= GOAL ? 'full' : n ? 'some' : ''} ${dayKey(d) === today() ? 'td' : ''}"><span>${L[d.getDay()]}</span></i>`).join('')}</div></div>
       </div>
       <div class="rank"><span class="ri">${r[1]}</span><div style="flex:1"><div class="rl"><b>${r[2]}</b><span>${xp} puntos${nx ? ` · ${nx[0] - xp} para ${nx[2]}` : ''}</span></div><div class="rbar"><i style="width:${Math.round(100 * pr)}%"></i></div></div></div>
-      ${games.length ? `<div class="hall"><h3>🕹️ Sala de juegos <small>¡bate tus récords!</small></h3>${games.map(([b, i]) => { const R = (S.arc || {})[b.arcade.id] || {}, bests = b.arcade.levels.map((_, k) => R['b' + (k + 1)] || 0), top = Math.max(0, ...bests), lvs = bests.filter((x, k) => k === 0 || bests[k - 1] >= b.arcade.levels[k - 1].pass || S.unlockAll).length;
+      ${games.length ? `<div class="hall"><h3>🕹️ Sala de juegos <small>¡bate tus récords!</small></h3>${games.map(([b, i]) => { const R = (S.arc || {})[b.arcade.id] || {}, bests = b.arcade.levels.map((_, k) => R['b' + (k + 1)] || 0), top = Math.max(0, ...bests), lvs = bests.filter((x, k) => k === 0 || bests[k - 1] >= b.arcade.levels[k - 1].pass || allLv(S)).length;
         return `<button class="mach ${R.p ? '' : 'new'}" data-i="${i}"><span class="mi">${b.arcade.ico}</span><div><b>${b.arcade.name}</b><small>${R.p ? `Récord: ${top} puntos · ${lvs} de ${b.arcade.levels.length} niveles abiertos` : `${b.name} · ¡sin estrenar!`}</small></div><span class="pl">▶ Jugar</span></button>` }).join('')}</div>` : ''}
       <details class="meds"><summary>🏅 Medallas: <b>${Object.keys(med).filter(k => MEDALS.some(m => m[0] === k)).length}/${MEDALS.length}</b> <span>ver todas</span></summary><div class="mgrid">${MEDALS.map(([id, ic, n, d]) => `<div class="${med[id] ? 'got' : ''}"><span>${med[id] ? ic : '🔒'}</span><b>${n}</b><small>${d}</small></div>`).join('')}</div></details>
     </div>`;
@@ -173,7 +175,7 @@ function arcade(host, b, api, G) {
   const A = b.arcade, S = api.S; S.arc = S.arc || {}; const R = S.arc[A.id] = S.arc[A.id] || {};
   const MED = ['', '🥉', '🥈', '🥇'], NL = A.levels.length, SECS = (A.secs || 60) * 1000;
   const best = L => R['b' + L] || 0;
-  const open = L => L === 1 || !!S.unlockAll || best(L - 1) >= A.levels[L - 2].pass;
+  const open = L => L === 1 || best(L - 1) >= A.levels[L - 2].pass || allLv(S);
   const medalOf = sc => sc >= A.medals[2] ? 3 : sc >= A.medals[1] ? 2 : sc >= A.medals[0] ? 1 : 0;
   const binBtn = k => { const f = A.bins[k]; return `<button class="bin" data-k="${k}" style="--bc:${f.c}"><span>${f.ico}</span>${f.label}<small>${f.sub}</small></button>` };
   let raf = 0;
