@@ -104,7 +104,7 @@ const MATH={'mat-nat':{name:'Números naturales',blocks:[['n1','El orden de las 
  'mat-div':{name:'Divisibilidad: m.c.m. y m.c.d.',blocks:[['d1','Divisibilidad',6],['d2','Descomponer en primos',5],['d3','m.c.m. y m.c.d.',9],['d4','Problemas',6]]},
  'mat-calc':{name:'Cálculo mental y divisiones',blocks:[['c1','Tablas a tope',4],['c2','Sumar y restar de cabeza',3],['c3','Multiplicar de cabeza',3],['c4','Dividir de cabeza',3],['c5','¿Cuántas veces cabe?',3],['c6','Divisiones de dos cifras',3]]},
  'mus-son':{name:'Música · Sound',blocks:[['s1','Sound, noise & silence',6],['s2','Waves & speed',6],['s3','The way we hear',6],['s4','4 properties of sound',7],['s5','Note values',4],['s6','Ear training',4]]},
- 'len-t3':{name:'Lengua · Tema 3',blocks:[['l1','El texto y los conectores',10],['l2','El nombre',11],['l3','Las figuras literarias',11],['l4','Las mayúsculas',5],['l5','Extra: adjetivos y lenguas',7]]}},
+ 'len-t3':{name:'Lengua · Tema 3',blocks:[['l1','El texto y los conectores',10],['l2','El nombre',11],['l3','Las figuras literarias',11],['l4','Las mayúsculas',5],['l5','Extra: adjetivos y lenguas',7]]},
  'his-t2':{name:'Historia · Del Neolítico a Mesopotamia',blocks:[['h1','El Neolítico',5],['h2','Mapa de la expansión',5],['h3','¿Por qué aparecen las ciudades?',5],['h4','Civilizaciones fluviales',4],['h5','Línea del tiempo',4],['h6','¿Quién habitó Mesopotamia?',7],['h7','La pirámide social',3],['h8','Mapa físico de África',6],['h9','Comentario de texto',3],['h10','Simulacro del examen',2]]}};
 const PFX=a=>a.startsWith('mus')?'Música':a.startsWith('len')?'Lengua':a.startsWith('his')?'Historia':'Mates';
 const MBLK={};Object.entries(MATH).forEach(([a,t])=>t.blocks.forEach(([id,name,n])=>MBLK[id]={a,name,n,tema:t.name}));
