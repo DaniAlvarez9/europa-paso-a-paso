@@ -312,5 +312,50 @@ window.BONUS_REG = [
 }
 }
 ]
+},
+{
+"app": "his-t2",
+"key": "laura-his-t2-v1",
+"href": "historia/tema-2/",
+"materia": "Historia",
+"tema": "Del Neolítico a Mesopotamia",
+"bosses": [
+{
+"id": "his-cronos",
+"name": "Cronos Patas Arriba",
+"sub": "la línea del tiempo, los milenios y las fechas antes de Cristo",
+"mon": {
+"c": "#2f6fd6",
+"shape": "egg",
+"eyes": 2,
+"top": "hat",
+"sym": "a.C."
+}
+},
+{
+"id": "his-lamassu",
+"name": "Lamassu Guardián",
+"sub": "los pueblos de Mesopotamia, sus reyes y la pirámide social",
+"mon": {
+"c": "#b5652b",
+"shape": "wide",
+"eyes": 2,
+"top": "crown",
+"sym": "👑"
+}
+},
+{
+"id": "his-dromedario",
+"name": "Dromedario Despistado",
+"sub": "el mapa físico de África: ríos, lagos, montañas, desiertos y mares",
+"mon": {
+"c": "#d4a017",
+"shape": "blob",
+"eyes": 2,
+"top": "ears",
+"sym": "🐪"
+}
+}
+]
 }
 ];

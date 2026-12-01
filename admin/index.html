@@ -104,10 +104,11 @@ const MATH={'mat-nat':{name:'Números naturales',blocks:[['n1','El orden de las 
  'mat-div':{name:'Divisibilidad: m.c.m. y m.c.d.',blocks:[['d1','Divisibilidad',6],['d2','Descomponer en primos',5],['d3','m.c.m. y m.c.d.',9],['d4','Problemas',6]]},
  'mat-calc':{name:'Cálculo mental y divisiones',blocks:[['c1','Tablas a tope',4],['c2','Sumar y restar de cabeza',3],['c3','Multiplicar de cabeza',3],['c4','Dividir de cabeza',3],['c5','¿Cuántas veces cabe?',3],['c6','Divisiones de dos cifras',3]]},
  'mus-son':{name:'Música · Sound',blocks:[['s1','Sound, noise & silence',6],['s2','Waves & speed',6],['s3','The way we hear',6],['s4','4 properties of sound',7],['s5','Note values',4],['s6','Ear training',4]]},
- 'len-t3':{name:'Lengua · Tema 3',blocks:[['l3','Las figuras literarias',11]]}};
-const PFX=a=>a.startsWith('mus')?'Música':a.startsWith('len')?'Lengua':'Mates';
+ 'len-t3':{name:'Lengua · Tema 3',blocks:[['l3','Las figuras literarias',11]]},
+ 'his-t2':{name:'Historia · Del Neolítico a Mesopotamia',blocks:[['h1','El Neolítico',5],['h2','Mapa de la expansión',5],['h3','¿Por qué aparecen las ciudades?',5],['h4','Civilizaciones fluviales',4],['h5','Línea del tiempo',4],['h6','¿Quién habitó Mesopotamia?',7],['h7','La pirámide social',3],['h8','Mapa físico de África',6],['h9','Comentario de texto',3],['h10','Simulacro del examen',2]]}};
+const PFX=a=>a.startsWith('mus')?'Música':a.startsWith('len')?'Lengua':a.startsWith('his')?'Historia':'Mates';
 const MBLK={};Object.entries(MATH).forEach(([a,t])=>t.blocks.forEach(([id,name,n])=>MBLK[id]={a,name,n,tema:t.name}));
-const APPN={'bio-t2':'Biología','europa':'Europa','mat-nat':'Mates · Naturales','mat-pot':'Mates · Potencias','mat-div':'Mates · Divisibilidad','mat-calc':'Mates · Cálculo','mus-son':'Música','len-t3':'Lengua'};
+const APPN={'bio-t2':'Biología','europa':'Europa','mat-nat':'Mates · Naturales','mat-pot':'Mates · Potencias','mat-div':'Mates · Divisibilidad','mat-calc':'Mates · Cálculo','mus-son':'Música','len-t3':'Lengua','his-t2':'Historia'};
 
 /* ---------- acceso ---------- */
 async function boot(){
@@ -209,7 +210,7 @@ async function detail(u,tab){
     <div class="kpi"><b>${fmtMin(A.total)}</b><span>de uso en total</span></div>
     <div class="kpi"><b>${acc===null?'—':pct(acc)}</b><span>aciertos a la primera</span></div>
     <div class="kpi"><b>⭐ ${bioStars+euStars+matStars}</b><span>${matStars}/12 Mates · ${bioStars}/11 Bio · ${euStars}/10 Europa</span></div></div>
-   <div class="tabs">${[['resumen','Resumen'],['bonus','🎁 Bonus'],['mat','Mates, Música y Lengua'],['bio','Biología T2'],['eu','Europa'],['cuesta','Lo que le cuesta'],['act','Actividad'],['ajustes','Ajustes']].map(([k,n])=>`<button data-t="${k}" class="${T===k?'on':''}">${n}</button>`).join('')}</div>
+   <div class="tabs">${[['resumen','Resumen'],['bonus','🎁 Bonus'],['mat','Mates, Música, Lengua e Historia'],['bio','Biología T2'],['eu','Europa'],['cuesta','Lo que le cuesta'],['act','Actividad'],['ajustes','Ajustes']].map(([k,n])=>`<button data-t="${k}" class="${T===k?'on':''}">${n}</button>`).join('')}</div>
    <div id="tab"></div>`;
   $('#bk').onclick=home;$('#rf').onclick=()=>detail(u,VIEW.tab);
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>detail(u,b.dataset.t));
@@ -228,7 +229,7 @@ async function detail(u,tab){
         <td>${x.rounds.length}</td><td class="muted">${x.last?ago(x.last):'—'}</td></tr>`).join('')}</table></div>
       <div class="grid g3" style="margin-top:12px"><div class="kpi"><b>${A.finals.length}</b><span>intentos del Desafío</span></div><div class="kpi"><b>${p.hi||0}</b><span>récord del Desafío (puntos)</span></div>
       <div class="kpi"><b>🃏 ${ALBUM.filter(c=>c.b==='final'?(p.stars||{})['final-run']:((p.stars||{})[c.b+'-sort']&&(p.stars||{})[c.b+'-exam'])).length}/${ALBUM.length}</b><span>cromos conseguidos</span></div></div></div>`+hardCard(12)}
-  if(T==='mat')tabEl.innerHTML=Object.entries(A.mat).map(([a,M])=>`<div class="card"><h2>${a.startsWith('mus')?'🎵':a.startsWith('len')?'✍️':'🧮'} ${esc(M.name)} <span class="muted" style="font-size:14px;font-weight:600">· ⭐ ${M.stars}/${M.total}</span></h2>
+  if(T==='mat')tabEl.innerHTML=Object.entries(A.mat).map(([a,M])=>`<div class="card"><h2>${a.startsWith('mus')?'🎵':a.startsWith('len')?'✍️':a.startsWith('his')?'🏺':'🧮'} ${esc(M.name)} <span class="muted" style="font-size:14px;font-weight:600">· ⭐ ${M.stars}/${M.total}</span></h2>
       <div style="overflow-x:auto"><table><tr><th>Bloque</th><th>Explicaciones</th><th>Ejercicios</th><th>Bien sin fallos</th><th>Pistas</th><th>Soluciones vistas</th><th>Reto (mejor)</th><th>Última vez</th></tr>
       ${M.blocks.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${x.seen}/${x.n}</td><td>${x.q}</td>
         <td>${x.acc===null?'—':`<div style="display:flex;gap:6px;align-items:center">${meter(x.acc)}<span class="muted">${pct(x.acc)}</span></div>`}</td><td>${x.hints}</td><td>${x.rev}</td>
@@ -254,7 +255,7 @@ async function detail(u,tab){
     <div class="card"><h2>🎁 Jefes de repaso</h2><p class="muted">Cada jefe repasa lo que más le costaba. Sale más lo que falla; un jefe derrotado vuelve al día siguiente y luego a los 3, 7, 14 y 30 días (si la pelea fue regular, al día siguiente).</p>
     <table><tr><th>Jefe</th><th>Victorias</th><th>Aciertos a la primera</th><th>Mejor pelea</th><th>Última</th><th>Estado</th></tr>${rows}</table></div>`}
   if(T==='act')tabEl.innerHTML=timeCard+sesCard(30)+`<div class="card"><h2>🧾 Últimos movimientos</h2><ul class="list feed">${A.ev.filter(e=>e.k!=='time').slice(-60).reverse().map(e=>`<li><time>${when(e.t)}</time><span>${esc(human(e))}</span></li>`).join('')||'<li class="empty">Sin actividad.</li>'}</ul></div>`;
-  if(T==='ajustes'){const cb=data.apps['bio-t2'].ctl||{},ce=data.apps.europa.ctl||{},cn=(data.apps['mat-nat']||{}).ctl||{},cp=(data.apps['mat-pot']||{}).ctl||{},cd=(data.apps['mat-div']||{}).ctl||{},cc=(data.apps['mat-calc']||{}).ctl||{},cm=(data.apps['mus-son']||{}).ctl||{},cl=(data.apps['len-t3']||{}).ctl||{};
+  if(T==='ajustes'){const cb=data.apps['bio-t2'].ctl||{},ce=data.apps.europa.ctl||{},cn=(data.apps['mat-nat']||{}).ctl||{},cp=(data.apps['mat-pot']||{}).ctl||{},cd=(data.apps['mat-div']||{}).ctl||{},cc=(data.apps['mat-calc']||{}).ctl||{},cm=(data.apps['mus-son']||{}).ctl||{},cl=(data.apps['len-t3']||{}).ctl||{},ch=(data.apps['his-t2']||{}).ctl||{};
     tabEl.innerHTML=`<div class="card"><h2>🔓 Bloques</h2>
       <label class="switch"><input type="checkbox" id="ub" ${cb.unlockAll?'checked':''}> Biología: todos los bloques abiertos</label><br>
       <label class="switch"><input type="checkbox" id="ue" ${ce.unlockAll?'checked':''}> Europa: todos los bloques abiertos</label><br>
@@ -263,11 +264,12 @@ async function detail(u,tab){
       <label class="switch"><input type="checkbox" id="ud" ${cd.unlockAll?'checked':''}> Mates · Divisibilidad (m.c.m. y m.c.d.): todos los bloques abiertos</label><br>
       <label class="switch"><input type="checkbox" id="uc" ${cc.unlockAll?'checked':''}> Mates · Cálculo mental y divisiones: todos los bloques abiertos</label><br>
       <label class="switch"><input type="checkbox" id="um" ${cm.unlockAll?'checked':''}> Música · Sound: todos los bloques abiertos</label><br>
-      <label class="switch"><input type="checkbox" id="ul" ${cl.unlockAll?'checked':''}> Lengua · Tema 3: todos los bloques abiertos (los niveles del juego se abren jugando)</label>
+      <label class="switch"><input type="checkbox" id="ul" ${cl.unlockAll?'checked':''}> Lengua · Tema 3: todos los bloques abiertos (los niveles del juego se abren jugando)</label><br>
+      <label class="switch"><input type="checkbox" id="uh" ${ch.unlockAll?'checked':''}> Historia · Tema 2: todos los bloques abiertos</label>
       <p class="muted" style="margin:8px 0 0">Si está desactivado, cada bloque se abre al ganar las estrellas del anterior (en Mates, también tras 8 ejercicios de práctica). Se aplica la próxima vez que abra la web.</p></div>
       <div class="card"><h2>🔑 Cambiar PIN</h2><div class="form" style="grid-template-columns:140px auto;display:grid;align-items:end"><div><label>Nuevo PIN</label><input id="pin" inputmode="numeric" maxlength="4"></div><div><button class="btn" id="pinb">Guardar</button></div></div><div class="err" id="pine"></div></div>
       <div class="card"><h2>♻️ Empezar de cero</h2><p class="muted" style="margin:0 0 8px">Borra estrellas, cromos y récord (el historial de actividad se mantiene).</p>
-        <button class="btn danger" id="rb">Reiniciar Biología</button> <button class="btn danger" id="re">Reiniciar Europa</button> <button class="btn danger" id="rn">Reiniciar Naturales</button> <button class="btn danger" id="rp">Reiniciar Potencias</button> <button class="btn danger" id="rd">Reiniciar Divisibilidad</button> <button class="btn danger" id="rc">Reiniciar Cálculo</button> <button class="btn danger" id="rm">Reiniciar Música</button> <button class="btn danger" id="rl">Reiniciar Lengua</button></div>
+        <button class="btn danger" id="rb">Reiniciar Biología</button> <button class="btn danger" id="re">Reiniciar Europa</button> <button class="btn danger" id="rn">Reiniciar Naturales</button> <button class="btn danger" id="rp">Reiniciar Potencias</button> <button class="btn danger" id="rd">Reiniciar Divisibilidad</button> <button class="btn danger" id="rc">Reiniciar Cálculo</button> <button class="btn danger" id="rm">Reiniciar Música</button> <button class="btn danger" id="rl">Reiniciar Lengua</button> <button class="btn danger" id="rh">Reiniciar Historia</button></div>
       <div class="card"><h2>🗑️ Borrar cuenta</h2><p class="muted" style="margin:0 0 8px">Elimina la cuenta, su progreso y todo su historial. No se puede deshacer.</p><button class="btn danger" id="del">Borrar la cuenta de ${esc(user.name||u)}</button></div>`;
     $('#ub').onchange=e=>api('admin-ctl',{method:'POST',body:{user:u,app:'bio-t2',unlockAll:e.target.checked}});
     $('#ue').onchange=e=>api('admin-ctl',{method:'POST',body:{user:u,app:'europa',unlockAll:e.target.checked}});
@@ -277,7 +279,8 @@ async function detail(u,tab){
     $('#uc').onchange=e=>api('admin-ctl',{method:'POST',body:{user:u,app:'mat-calc',unlockAll:e.target.checked}});
     $('#um').onchange=e=>api('admin-ctl',{method:'POST',body:{user:u,app:'mus-son',unlockAll:e.target.checked}});
     $('#ul').onchange=e=>api('admin-ctl',{method:'POST',body:{user:u,app:'len-t3',unlockAll:e.target.checked}});
-    [['rn','mat-nat','Números naturales'],['rp','mat-pot','Potencias y raíces'],['rd','mat-div','Divisibilidad'],['rc','mat-calc','Cálculo mental'],['rm','mus-son','Música · Sound'],['rl','len-t3','Lengua · Tema 3']].forEach(([id,app,n])=>$('#'+id).onclick=async()=>{if(confirm('¿Borrar todo el progreso de '+n+' de '+(user.name||u)+'?')){await api('admin-ctl',{method:'POST',body:{user:u,app,reset:true}});detail(u,'ajustes')}});
+    $('#uh').onchange=e=>api('admin-ctl',{method:'POST',body:{user:u,app:'his-t2',unlockAll:e.target.checked}});
+    [['rn','mat-nat','Números naturales'],['rp','mat-pot','Potencias y raíces'],['rd','mat-div','Divisibilidad'],['rc','mat-calc','Cálculo mental'],['rm','mus-son','Música · Sound'],['rl','len-t3','Lengua · Tema 3'],['rh','his-t2','Historia · Tema 2']].forEach(([id,app,n])=>$('#'+id).onclick=async()=>{if(confirm('¿Borrar todo el progreso de '+n+' de '+(user.name||u)+'?')){await api('admin-ctl',{method:'POST',body:{user:u,app,reset:true}});detail(u,'ajustes')}});
     $('#pinb').onclick=async()=>{try{await api('admin-users',{method:'POST',body:{user:u,name:user.name,pin:$('#pin').value}});$('#pine').style.color='var(--ok)';$('#pine').textContent='PIN cambiado ✓'}catch(e){$('#pine').style.color='';$('#pine').textContent=e.message}};
     $('#rb').onclick=async()=>{if(confirm('¿Borrar todo el progreso de Biología de '+(user.name||u)+'?')){await api('admin-ctl',{method:'POST',body:{user:u,app:'bio-t2',reset:true}});detail(u,'ajustes')}};
     $('#re').onclick=async()=>{if(confirm('¿Borrar todo el progreso de Europa de '+(user.name||u)+'?')){await api('admin-ctl',{method:'POST',body:{user:u,app:'europa',reset:true}});detail(u,'ajustes')}};
