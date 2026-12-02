@@ -100,8 +100,9 @@ const MATERIAS=[
   temas:[{n:'3',name:'La lengua y los hablantes (III)',desc:'Texto y conectores, el nombre, figuras literarias, mayúsculas y lenguas de España · con sala de juegos 🕹️',href:'lengua/tema-3/',stars:()=>bioStars('laura-len-t3-v1'),total:6}]},
  {id:'geografia',name:'Geografía',c:'var(--geo)',bg:'#e4eefc',icon:'geo',sub:'Mapas, países y capitales',
   temas:[{n:'🌍',name:'Europa: países y capitales',desc:'36 países en 5 bloques',href:'geografia/europa/',stars:europaStars,total:10}]},
- {id:'biologia',name:'Biología',c:'var(--bio)',bg:'#dff4f1',icon:'bio',sub:'Biología y Geología · 1º ESO',
-  temas:[{n:'2',name:'Microorganismos',desc:'5 bloques, Desafío final y álbum de cromos',href:'biologia/tema-2/',stars:()=>bioStars('laura-bio-t2-v1'),total:11}]},
+ {id:'biologia',name:'Biología',c:'var(--bio)',bg:'#dff4f1',icon:'bio',sub:'Biología y Geología · 1º ESO',nuevo:true,
+  temas:[{n:'📝',name:'Mini examen de Microorganismos',desc:'✨ ¡Nuevo! Exámenes de prueba con nota sobre 10 para el viernes. Salen más las que más te cuestan',href:'biologia/examen/',stars:()=>bioStars('laura-bio-exam-v1'),total:3},
+         {n:'2',name:'Microorganismos',desc:'5 bloques, Desafío final y álbum de cromos',href:'biologia/tema-2/',stars:()=>bioStars('laura-bio-t2-v1'),total:11}]},
  {id:'matematicas',name:'Matemáticas',c:'var(--mat)',bg:'#fde9e0',icon:'mat',sub:'Matemáticas · 1º ESO',
   temas:[{n:'ℕ',name:'Los números naturales',desc:'Orden de operaciones, combinadas, divisiones y problemas',href:'matematicas/naturales/',stars:()=>bioStars('laura-mat-nat-v1'),total:5},
          {n:'aⁿ',name:'Potencias y raíces',desc:'Propiedades, raíces, método fiesta y operaciones',href:'matematicas/potencias/',stars:()=>bioStars('laura-mat-pot-v1'),total:7},
@@ -168,7 +169,7 @@ addEventListener('hashchange',route);addEventListener('pageshow',route);route();
 (async()=>{const me=await Cuenta.gate();if(!me)return;
   document.getElementById('hello').textContent=`¡Hola, ${me.name||me.user}! 👋`;
   const w=document.getElementById('who');w.style.display='inline';w.textContent=`¿No eres ${me.name||me.user}? Cambiar de usuario`;w.onclick=()=>Cuenta.logout();
-  const [e,b,mn,mp,md,mc,ms,lt,ht,mx]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam')]);if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
+  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam')]);if(bx)REMOTE['laura-bio-exam-v1']=bx;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
 </script>
 </body>
 </html>
