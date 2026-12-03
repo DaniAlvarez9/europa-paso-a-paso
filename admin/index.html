@@ -106,12 +106,13 @@ const MATH={'mat-nat':{name:'Números naturales',blocks:[['n1','El orden de las 
  'mat-calc':{name:'Cálculo mental y divisiones',blocks:[['c1','Tablas a tope',4],['c2','Sumar y restar de cabeza',3],['c3','Multiplicar de cabeza',3],['c4','Dividir de cabeza',3],['c5','¿Cuántas veces cabe?',3],['c6','Divisiones de dos cifras',3]]},
  'mat-exam':{name:'Mini examen (simulacros)',blocks:[['x1','Operaciones combinadas',0],['x2','Combinadas con potencias y raíces',0],['x3','División de dos cifras',0],['x4','Propiedades de las potencias',0],['x5','Raíces',0],['x6','Criterios de divisibilidad',0],['x7','Factores primos',0],['x8','m.c.m. y m.c.d.',0],['x9','Problema de m.c.m. o m.c.d.',0],['x10','Problema',0]]},
  'bio-exam':{name:'Biología · Mini examen (simulacros)',blocks:[['bx1','Los reinos',0],['bx2','Completa la palabra',0],['bx3','Verdadero o falso',0],['bx4','Protozoos: cómo se mueven',0],['bx5','Ordena el proceso',0],['bx6','Bacterias',0],['bx7','Partes de la seta',0],['bx8','Algas',0],['bx9','Enfermedades y utilidades',0],['bx10','Razona la respuesta',0]]},
+ 'bio-esq':{name:'Biología · Esquema (Tápalo y dilo)',blocks:[['esq','Esquema · Tápalo y dilo',0]]},
  'mus-son':{name:'Música · Sound',blocks:[['s1','Sound, noise & silence',6],['s2','Waves & speed',6],['s3','The way we hear',6],['s4','4 properties of sound',7],['s5','Note values',4],['s6','Ear training',4]]},
  'len-t3':{name:'Lengua · Tema 3',blocks:[['l1','El texto y los conectores',10],['l2','El nombre',11],['l3','Las figuras literarias',11],['l4','Las mayúsculas',5],['l5','Extra: adjetivos y lenguas',7]]},
  'his-t2':{name:'Historia · Del Neolítico a Mesopotamia',blocks:[['h1','El Neolítico',5],['h2','Mapa de la expansión',5],['h3','¿Por qué aparecen las ciudades?',5],['h4','Civilizaciones fluviales',4],['h5','Línea del tiempo',4],['h6','¿Quién habitó Mesopotamia?',7],['h7','La pirámide social',3],['h8','Mapa físico de África',6],['h9','Comentario de texto',3],['h10','Simulacro del examen',2]]}};
 const PFX=a=>a.startsWith('bio')?'Biología':a.startsWith('mus')?'Música':a.startsWith('len')?'Lengua':a.startsWith('his')?'Historia':'Mates';
 const MBLK={};Object.entries(MATH).forEach(([a,t])=>t.blocks.forEach(([id,name,n])=>MBLK[id]={a,name,n,tema:t.name}));
-const APPN={'bio-t2':'Biología','europa':'Europa','mat-nat':'Mates · Naturales','mat-pot':'Mates · Potencias','mat-div':'Mates · Divisibilidad','mat-calc':'Mates · Cálculo','mat-exam':'Mates · Mini examen','bio-exam':'Biología · Mini examen','mus-son':'Música','len-t3':'Lengua','his-t2':'Historia'};
+const APPN={'bio-t2':'Biología','europa':'Europa','mat-nat':'Mates · Naturales','mat-pot':'Mates · Potencias','mat-div':'Mates · Divisibilidad','mat-calc':'Mates · Cálculo','mat-exam':'Mates · Mini examen','bio-exam':'Biología · Mini examen','bio-esq':'Biología · Esquema','mus-son':'Música','len-t3':'Lengua','his-t2':'Historia'};
 
 /* ---------- acceso ---------- */
 async function boot(){
@@ -165,6 +166,7 @@ function analyze(data){
     const fin=E.filter(e=>e.k==='final');
     mat[a]={name:t.name,p,blocks,fin,star:!!(p.stars||{}).final,stars:Object.values(p.stars||{}).filter(Boolean).length,total:t.blocks.length+1,calm:E.filter(e=>e.k==='calm').length,calmPick:E.filter(e=>e.k.startsWith('calm-')).map(e=>e.k.slice(5)),breaks:E.filter(e=>e.k==='break').length,opened:E.length>0};
     if(!mat[a].opened)untried.push(`${a.startsWith('mat')?'Matemáticas · ':''}${t.name}: no lo ha abierto`);
+    else if(a==='bio-esq'){if(!E.some(e=>e.k==='q'||e.k==='step'))untried.push('Biología · Esquema para que se quede: no lo ha abierto')}
     else if(a.endsWith('-exam')){if(!E.some(e=>e.k==='exam'))untried.push(`${PFX(a)} · ${t.name}: no ha entregado ningún examen`)}
     else{const pf=PFX(a);blocks.forEach(x=>{if(!x.seen&&!x.q)untried.push(`${pf} · ${t.name} · ${x.name}: no lo ha abierto`);else{if(x.seen<x.n)untried.push(`${pf} · ${x.name}: ha visto ${x.seen} de ${x.n} explicaciones`);if(!x.rounds.length)untried.push(`${pf} · ${x.name}: no ha hecho el Reto`)}});if(!fin.length)untried.push(`${pf} · ${t.name}: no ha intentado el Desafío`)}});
   return {ev,byDay,total,ses:ses.reverse(),hard,bio,eu,finals,untried,mat};
@@ -214,7 +216,7 @@ async function detail(u,tab){
     <div class="kpi"><b>${fmtMin(A.total)}</b><span>de uso en total</span></div>
     <div class="kpi"><b>${acc===null?'—':pct(acc)}</b><span>aciertos a la primera</span></div>
     <div class="kpi"><b>⭐ ${bioStars+euStars+matStars}</b><span>${matStars}/12 Mates · ${bioStars}/11 Bio · ${euStars}/10 Europa</span></div></div>
-   <div class="tabs">${[['resumen','Resumen'],['bonus','🎁 Bonus'],['mat','Mates, Música, Lengua e Historia'],['bio','Biología T2 y simulacro'],['eu','Europa'],['cuesta','Lo que le cuesta'],['act','Actividad'],['ajustes','Ajustes']].map(([k,n])=>`<button data-t="${k}" class="${T===k?'on':''}">${n}</button>`).join('')}</div>
+   <div class="tabs">${[['resumen','Resumen'],['bonus','🎁 Bonus'],['mat','Mates, Música, Lengua e Historia'],['bio','Biología T2, simulacro y esquema'],['eu','Europa'],['cuesta','Lo que le cuesta'],['act','Actividad'],['ajustes','Ajustes']].map(([k,n])=>`<button data-t="${k}" class="${T===k?'on':''}">${n}</button>`).join('')}</div>
    <div id="tab"></div>`;
   $('#bk').onclick=home;$('#rf').onclick=()=>detail(u,VIEW.tab);
   document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>detail(u,b.dataset.t));
@@ -240,6 +242,11 @@ async function detail(u,tab){
     <div class="grid g3"><div class="kpi"><b>${X.length}</b><span>exámenes entregados</span></div><div class="kpi"><b>${X.length?String(Math.max(...X.map(e=>e.nota))).replace('.',','):'—'}</b><span>mejor nota</span></div><div class="kpi"><b>${X.length?String(X[X.length-1].nota).replace('.',','):'—'}</b><span>última nota</span></div></div>
     ${X.length?`<div style="overflow-x:auto;margin-top:10px"><table><tr><th>Cuándo</th><th>Examen</th><th>Nota</th><th>Minutos</th><th>Falla en</th></tr>${X.slice().reverse().map(e=>`<tr><td class="muted">${when(e.t)}</td><td>${e.id==='S'?'Sorpresa':esc(e.id)}</td><td><b>${String(e.nota).replace('.',',')}</b></td><td>${e.min}</td><td class="muted">${esc((e.mal||[]).join(', '))||'¡nada!'}</td></tr>`).join('')}</table></div>`:'<p class="empty">Todavía no ha entregado ningún examen.</p>'}
     ${sk.length?`<h2 style="margin-top:14px">🎯 Por pregunta (de peor a mejor)</h2><ul class="list">${sk.slice(0,16).map(s=>`<li><span class="n" style="background:${s.ok/s.n<.5?'#fde2e2':s.ok/s.n<.8?'#fff1d6':'#dcf5e6'}">${pct(s.ok/s.n)}</span><div style="flex:1">${esc(s.l)}<div class="muted" style="font-size:12px">${esc(s.b)} · ${s.ok} de ${s.n} bien</div></div></li>`).join('')}</ul>`:''}</div>`};
+  const esqCard=()=>{const E=A.ev.filter(e=>e.a==='bio-esq'),p=((data.apps||{})['bio-esq']||{}).progress||{},st=p.stars||{};
+    const qs=E.filter(e=>e.k==='q'&&e.first),by={};qs.forEach(e=>{const s=by[e.id]||(by[e.id]={l:e.l,n:0,ok:0});s.n++;if(e.ok)s.ok++});
+    const sk=Object.values(by).sort((x,y)=>x.ok/x.n-y.ok/y.n||y.n-x.n);
+    return `<div class="card"><h2>🧠 Biología · Esquema para que se quede</h2><div class="grid g3"><div class="kpi"><b>${['mapa','fichas','trampas','tapalo','explica'].filter(k=>st[k]).length}/5</b><span>pasos marcados como hechos</span></div><div class="kpi"><b>${p.rounds||0}</b><span>vueltas completas a «Tápalo y dilo»</span></div><div class="kpi"><b>${qs.length?pct(qs.filter(e=>e.ok).length/qs.length):'—'}</b><span>«lo sabía» a la primera</span></div></div>
+    ${sk.length?`<h2 style="margin-top:14px">🎯 Tápalo y dilo (de peor a mejor)</h2><ul class="list">${sk.slice(0,14).map(s=>`<li><span class="n" style="background:${s.ok/s.n<.5?'#fde2e2':s.ok/s.n<.8?'#fff1d6':'#dcf5e6'}">${pct(s.ok/s.n)}</span><div style="flex:1">${esc(s.l)}<div class="muted" style="font-size:12px">${s.ok} de ${s.n} «lo sabía» a la primera</div></div></li>`).join('')}</ul>`:'<p class="empty">Todavía no ha usado «Tápalo y dilo».</p>'}</div>`};
   if(T==='resumen')tabEl.innerHTML=timeCard+`<div class="grid g2">${hardCard(6)}${untriedCard}</div>`+sesCard(5);
   if(T==='bio'){const p=data.apps['bio-t2'].progress||{};
     tabEl.innerHTML=`<div class="card"><h2>🔬 Biología · Tema 2 Microorganismos</h2><div style="overflow-x:auto"><table><tr><th>Bloque</th><th>Tarjetas</th><th>Clasificar (mejor)</th><th>Examen (mejor)</th><th>Aciertos a la 1.ª</th><th>Rondas</th><th>Última vez</th></tr>
@@ -249,7 +256,7 @@ async function detail(u,tab){
         <td>${x.acc===null?'—':`<div style="display:flex;gap:6px;align-items:center">${meter(x.acc)}<span class="muted">${pct(x.acc)}</span></div>`}</td>
         <td>${x.rounds.length}</td><td class="muted">${x.last?ago(x.last):'—'}</td></tr>`).join('')}</table></div>
       <div class="grid g3" style="margin-top:12px"><div class="kpi"><b>${A.finals.length}</b><span>intentos del Desafío</span></div><div class="kpi"><b>${p.hi||0}</b><span>récord del Desafío (puntos)</span></div>
-      <div class="kpi"><b>🃏 ${ALBUM.filter(c=>c.b==='final'?(p.stars||{})['final-run']:((p.stars||{})[c.b+'-sort']&&(p.stars||{})[c.b+'-exam'])).length}/${ALBUM.length}</b><span>cromos conseguidos</span></div></div></div>`+(A.mat['bio-exam']?examCard('bio-exam',A.mat['bio-exam']):'')+hardCard(12)}
+      <div class="kpi"><b>🃏 ${ALBUM.filter(c=>c.b==='final'?(p.stars||{})['final-run']:((p.stars||{})[c.b+'-sort']&&(p.stars||{})[c.b+'-exam'])).length}/${ALBUM.length}</b><span>cromos conseguidos</span></div></div></div>`+(A.mat['bio-exam']?examCard('bio-exam',A.mat['bio-exam']):'')+esqCard()+hardCard(12)}
   if(T==='mat')tabEl.innerHTML=Object.entries(A.mat).filter(([a])=>!a.startsWith('bio')).map(([a,M])=>matCard(a,M)).join('')+`<p class="muted">«Bien sin fallos» cuenta los ejercicios resueltos sin ningún error. Las pistas no penalizan: usarlas es buena señal (pide ayuda en vez de bloquearse).</p>`;
   if(T==='eu')tabEl.innerHTML=`<div class="card"><h2>🌍 Europa: países y capitales</h2><table><tr><th>Bloque</th><th>Explorados</th><th>Países (mejor)</th><th>Capitales (mejor)</th><th>Rondas</th></tr>
       ${A.eu.map(x=>`<tr><td><b>${x.name}</b></td><td>${x.seen}</td><td>${x.find?`${x.find>=.75?'⭐ ':''}${pct(x.find)}`:'<span class="pill no">sin probar</span>'}</td><td>${x.cap?`${x.cap>=.75?'⭐ ':''}${pct(x.cap)}`:'<span class="pill no">sin probar</span>'}</td><td>${x.rounds.length}</td></tr>`).join('')}</table>

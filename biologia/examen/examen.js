@@ -553,6 +553,7 @@ function results() {
     ${wrongParts.length ? `<button class="big" id="redo">🔁 Repetir los fallos con ayuda (${wrongParts.length})</button>` : ''}
     <div class="rlist">${res.map((r, i) => `<details class="ritem ${r.sum === r.tot ? 'r-ok' : r.sum > 0 ? 'r-half' : 'r-no'}" ${r.sum < r.tot ? 'open' : ''}><summary><span class="rk">${r.sum === r.tot ? '✅' : r.sum > 0 ? '🟡' : '❌'}</span><span>${i + 1}. ${TOP[r.q.tid]}</span><span class="rp">${nota(r.sum)} / ${nota(r.tot)}</span></summary>
       <div class="rb"><div style="font-weight:700;color:var(--muted);margin-bottom:4px">${r.q.title.replace(/<small>.*<\/small>/, '')}</div>${r.q.figHTML ? `<div class="qfig" style="max-width:200px">${r.q.figHTML}</div>` : ''}${r.q.parts.map((p, k) => partLine(p, EX.ans[i][k], r.got[k])).join('')}</div></details>`).join('')}</div>
+    ${n < 8 ? `<a class="big" href="../esquema/" style="display:block;text-align:center;background:#7a52c7;box-shadow:0 3px 0 #5a3a9c;margin-bottom:12px">🧠 Para que se te quede: el esquema</a>` : ''}
     ${blocks.length ? `<div class="tips" style="margin-bottom:12px"><h3>📚 Para repasar en el tema</h3><div class="topics">${blocks.map(b => `<a href="${blkLink(b)}">${BLKN[b]} →</a>`).join('')}</div></div>` : ''}
     <button class="big" id="again">📝 Hacer otro examen</button><button class="big alt" id="same">${x.id === 'S' ? '🎲 Otro examen sorpresa' : '🔁 Repetir este examen'}</button>`;
   $('#result').scrollTop = 0;

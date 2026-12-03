@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Esquema para que se quede · Biología · Estudia con Laura</title>
+<meta name="theme-color" content="#0e7c72">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- Encargo del 3-12-2026, víspera del examen: Laura dice que se lo ha estudiado pero «no le queda en la cabeza»
+     y sacó un 6,8 en el Examen A. Esquema de todo el tema con la misma estructura para cada grupo, sus trampas reales
+     (datos del panel), práctica de recordar sin opciones («Tápalo y dilo») y preguntas para que se lo explique a su madre.
+     Todo sale de biologia/tema-2/contenido.js (pizarra de la profesora, resumen y ficha). -->
+<style>
+:root{--ink:#1f2a37;--muted:#6b7280;--paper:#fbf7ef;--card:#fff;--line:#e7e0d2;--ok:#2fa866;--bad:#e0484d;--blk:#119c8f;--bact:#2f6fd6;--proto:#7a52c7;--alga:#3c9a3c;--hongo:#e07a10;--virus:#d9467a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+body{background:radial-gradient(circle at 12% 8%,#e5f6f2 0,transparent 32%),radial-gradient(circle at 92% 30%,#efe8fb 0,transparent 28%),var(--paper);background-attachment:fixed}
+button,a{font:inherit;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif}
+b{font-weight:800}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+.tohub{display:inline-block;font-weight:800;font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;margin-bottom:8px}
+h1{font-size:30px;line-height:1.05;margin:4px 0 8px;letter-spacing:-.5px}h1 span{color:var(--blk)}
+.guide{display:flex;align-items:flex-end;gap:8px;margin:0 0 12px}
+.guide .mic{width:62px;height:62px;flex:none}
+.bubble{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:10px 13px;font-weight:700;font-size:14.5px;line-height:1.4;box-shadow:0 2px 0 var(--line)}
+/* pasos */
+.steps{position:sticky;top:0;z-index:3;display:flex;gap:6px;overflow-x:auto;padding:8px 2px;margin:0 -2px 6px;background:linear-gradient(var(--paper) 80%,transparent);scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps a{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 0 var(--line);font-weight:800;font-size:13.5px}
+.steps a i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#efe9dd;font-size:11.5px;font-family:Fredoka}
+.steps a.hecho i{background:var(--ok);color:#fff}
+.stars{font-family:Fredoka;font-weight:600;color:#8a6200;background:#fff3c4;border:1px solid #f1e3a6;border-radius:99px;padding:3px 10px;font-size:14px;display:inline-block;margin-bottom:10px}
+section{scroll-margin-top:64px;margin:18px 0 26px}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sh .n{flex:none;width:34px;height:34px;border-radius:11px;background:var(--blk);color:#fff;font-family:Fredoka;font-weight:700;font-size:18px;display:grid;place-items:center}
+.sh h2{margin:0;font-size:22px;line-height:1.1}
+.how{margin:0 0 10px;color:var(--muted);font-weight:700;font-size:14.5px;line-height:1.4}
+.done{width:100%;margin-top:10px;padding:12px;border-radius:14px;background:var(--card);border:2px dashed #b7e3dc;color:#0e5f57;font-family:Fredoka;font-weight:600;font-size:16.5px}
+.done.on{background:#e3f6ea;border:2px solid var(--ok);color:#1d6b3e}
+/* mapa */
+.map{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 2px 0 var(--line)}
+.map .top{text-align:center;font-family:Fredoka;font-weight:600;font-size:19px;margin-bottom:6px}
+.map .row{display:grid;grid-template-columns:3fr 1fr;gap:8px}
+.map .lab{text-align:center;font-weight:800;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:4px 0}
+.map .kings{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px}
+.king{border-radius:16px;padding:8px 6px;text-align:center;color:#fff}
+.king h3{margin:0;font-size:16px}.king p{margin:2px 0 0;font-size:12.5px;font-weight:700;line-height:1.25}
+.king svg{width:42px;height:42px;display:block;margin:0 auto 2px;background:#fff;border-radius:12px;padding:3px}
+.king .two{display:flex;justify-content:center;gap:4px}
+.mnem{margin-top:10px;text-align:center;font-weight:800;background:#fff8dc;border:1px solid #f1e3a6;border-radius:14px;padding:8px;color:#5b4a12;font-size:14.5px}
+/* fichas */
+.ficha{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:20px;padding:12px 14px;box-shadow:0 2px 0 var(--line);margin-bottom:12px;break-inside:avoid}
+.ficha .fh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ficha .fh svg{width:48px;height:48px;flex:none}
+.ficha h3{margin:0;font-size:21px;color:var(--c)}.ficha .rk{font-weight:800;font-size:13px;color:var(--muted)}
+.ficha dl{margin:0;display:grid;grid-template-columns:118px 1fr;gap:5px 10px;font-size:14.5px;line-height:1.35}
+.ficha dt{font-weight:800;color:var(--muted);font-size:13px;padding-top:1px}
+.ficha dd{margin:0;font-weight:700}
+.ficha .tr{margin-top:8px;background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:12px;padding:7px 10px;font-weight:800;font-size:14px;color:color-mix(in srgb,var(--c) 70%,#000)}
+/* trampas */
+.trap{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 13px;margin-bottom:10px;box-shadow:0 2px 0 var(--line);break-inside:avoid}
+.trap .no{color:#9b1c1f;font-weight:800;font-size:14px}
+.trap .si{font-weight:800;font-size:16px;margin:3px 0}
+.trap .tk{font-weight:700;font-size:14px;color:#5b4a12;background:#fff8dc;border-radius:10px;padding:6px 9px;margin-top:6px}
+/* tápalo */
+.tp{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 2px 0 var(--line);text-align:center}
+.tp .bar{height:8px;border-radius:99px;background:#efe9dd;overflow:hidden;margin-bottom:12px}
+.tp .bar i{display:block;height:100%;background:var(--blk);transition:width .3s}
+.tp .meta{font-size:13px;font-weight:800;color:var(--muted);margin-bottom:6px}
+.tp .q{font-family:Fredoka;font-size:22px;line-height:1.25;margin:4px 0 12px}
+.tp .say{font-weight:700;color:var(--muted);font-size:14px;margin-bottom:10px}
+.tp .a{display:none;background:#e3f6ea;border:1px solid #b8e6c9;border-radius:16px;padding:12px;font-weight:800;font-size:17px;line-height:1.35;margin-bottom:10px;animation:pop .25s ease-out}
+.tp .a.on{display:block}
+.tp .a small{display:block;margin-top:6px;font-weight:700;font-size:13.5px;color:#5b4a12}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.big{width:100%;padding:14px;border-radius:16px;background:var(--blk);color:#fff;font-family:Fredoka;font-weight:600;font-size:18px;box-shadow:0 3px 0 #0b6a61;margin-top:8px}
+.two{display:flex;gap:8px}.two .big{flex:1}
+.big.ok{background:var(--ok);box-shadow:0 3px 0 #1d7a48}.big.no{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+/* explícaselo */
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px;overflow:hidden}
+.ex summary{padding:11px 13px;font-weight:800;font-size:15.5px;cursor:pointer;list-style:none;display:flex;gap:8px}
+.ex summary::-webkit-details-marker{display:none}
+.ex summary b{color:var(--blk)}
+.ex .r{padding:0 13px 12px;font-weight:700;font-size:14.5px;line-height:1.45;color:#1d4f49}
+.print{display:block;margin:6px auto 0;font-weight:800;color:var(--muted);text-decoration:underline;font-size:14px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.flag{animation:flag 1s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+@keyframes flag{50%{transform:scaleY(-1)}}
+.cil{animation:cil .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes cil{to{transform:rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff}.steps,.guide,.done,.tohub,#s4,#s5,.print,.stars{display:none!important}
+  .wrap{max-width:none;padding:0}section{margin:6px 0 10px}.ficha,.trap,.map{box-shadow:none}
+  .ficha dl{grid-template-columns:110px 1fr;font-size:12px}h1{font-size:22px}.sh h2{font-size:17px}.how{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="tohub" href="../../#biologia">← Biología</a>
+  <h1>Esquema para que <span>se quede</span> 🧠</h1>
+  <div id="hguide"></div>
+  <span class="stars" id="stars"></span>
+  <nav class="steps" id="steps"></nav>
+
+  <section id="s1"><div class="sh"><span class="n">1</span><h2>El mapa del tema</h2></div>
+    <p class="how">Míralo 1 minuto. Después tápalo y dibújalo de memoria en una hoja.</p>
+    <div class="map" id="map"></div>
+    <button class="done" data-s="mapa">Lo he dibujado de memoria ✓</button>
+  </section>
+
+  <section id="s2"><div class="sh"><span class="n">2</span><h2>Las fichas: todos con las mismas preguntas</h2></div>
+    <p class="how">Cada grupo tiene las <b>mismas filas</b>. Si te aprendes las preguntas (¿reino? ¿células? ¿cómo come? ¿cómo se mueve? ¿cómo se reproduce? ¿buenos y malos?), ya sabes qué contar de cada uno.</p>
+    <div id="fichas"></div>
+    <button class="done" data-s="fichas">Me he leído las 5 fichas ✓</button>
+  </section>
+
+  <section id="s3"><div class="sh"><span class="n">3</span><h2>Tus trampas</h2></div>
+    <p class="how">Son las que fallaste en el examen de prueba. Lee el truco de cada una en voz alta.</p>
+    <div id="trampas"></div>
+    <button class="done" data-s="trampas">Me sé los trucos ✓</button>
+  </section>
+
+  <section id="s4"><div class="sh"><span class="n">4</span><h2>Tápalo y dilo</h2></div>
+    <p class="how">Lee la pregunta y <b>contéstala en voz alta antes</b> de ver la respuesta. Sé sincera: lo que no sepas vuelve al final hasta que lo sepas.</p>
+    <div class="tp" id="tp"></div>
+  </section>
+
+  <section id="s5"><div class="sh"><span class="n">5</span><h2>Explícaselo a mamá</h2></div>
+    <p class="how">Para hacer con tu madre: ella te lee la pregunta y tú se lo cuentas <b>con tus palabras</b>. Ella puede abrir la respuesta para comprobarlo. Si se lo sabes explicar, ¡ya es tuyo!</p>
+    <div id="explica"></div>
+    <button class="done" data-s="explica">Se lo he explicado ✓</button>
+  </section>
+  <button class="print" onclick="window.print()">🖨️ Imprimir el esquema (mapa, fichas y trampas)</button>
+</div>
+<script src="/shared/cuenta.js"></script>
+<script src="../examen/figuras.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const APP='bio-esq',KEY='laura-bio-esq-v1';
+let S={stars:{},known:{},rounds:0};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(window.Cuenta)Cuenta.save(APP,S)};
+const STEPS=[['s1','mapa','Mapa'],['s2','fichas','Fichas'],['s3','trampas','Trampas'],['s4','tapalo','Tápalo y dilo'],['s5','explica','Explícaselo']];
+
+/* ---------- 1 · mapa ---------- */
+$('#map').innerHTML=`<div class="top">🔬 Microorganismos: tan pequeños que necesitas un microscopio</div>
+ <div class="row"><div class="lab">Seres vivos: tienen células</div><div class="lab">No vivos</div></div>
+ <div class="row"><div class="kings">
+   <div class="king" style="background:var(--bact)">${IC.bacilo}<h3>Monera</h3><p>bacterias<br><small>sin núcleo</small></p></div>
+   <div class="king" style="background:var(--proto)"><span class="two">${IC.paramecio}${IC.algaverde}</span><h3>Protoctista</h3><p>protozoos (animal)<br>y algas (vegetal)</p></div>
+   <div class="king" style="background:var(--hongo)">${IC.champi}<h3>Fungi</h3><p>hongos<br><small>sin clorofila</small></p></div>
+ </div><div class="king" style="background:var(--virus)">${IC.virus}<h3>Virus</h3><p>sin células</p></div></div>
+ <div class="mnem">Truco: <b>Mo-Pro-Fu</b> (Monera, Protoctista, Fungi)… y el virus va solo, fuera, porque no tiene células.</div>`;
+
+/* ---------- 2 · fichas (mismas filas para todos) ---------- */
+const ROWS=['Reino','¿Cuántas células?','Su célula','¿Cómo come?','¿Cómo se mueve?','¿Cómo se reproduce?','😇 Buenos','😈 Malos'];
+const FICHAS=[
+ {n:'Bacterias',c:'var(--bact)',ic:'bacilo',r:['<b>Monera</b>','Una sola: <b>unicelulares</b>','<b>Procariota</b>: sin núcleo, el ADN libre en el citoplasma','Autótrofas (fotosíntesis) o heterótrofas: <b>saprófitas</b> (comen restos), <b>simbióticas</b> (los dos ganan) o <b>patógenas</b> (enferman)','Algunas, con <b>flagelos</b>','Asexual, por <b>bipartición</b>: duplica el ADN → se estrangula → 2 hijas iguales','Fertilizan suelos, yogur y queso, insulina, depuran aguas, flora intestinal, producen O₂','Contaminan alimentos: <b>salmonelosis</b>, <b>tuberculosis</b>'],
+  extra:'<b>Formas:</b> coco (bola), bacilo (bastón), vibrio (coma), espirilo (espiral). <b>Respiran:</b> aerobias (necesitan O₂) o anaerobias (facultativas: viven con O₂; estrictas: mueren con O₂).',tr:'La única <b>sin núcleo</b>: su ADN está «tirado por el suelo».'},
+ {n:'Protozoos',c:'var(--proto)',ic:'paramecio',r:['<b>Protoctista</b>','Una sola: <b>unicelulares</b>','<b>Eucariota de tipo animal</b>','<b>Heterótrofos</b>: parásitos, saprófitos o depredadores','<b>Cilios</b>: paramecio · <b>Flagelo</b>: tripanosoma · <b>Pseudópodos</b>: ameba · <b>Inmóviles</b>: Plasmodium y Toxoplasma','Asexual (<b>bipartición</b> o <b>pluripartición</b>) o sexual (<b>gametos</b>)','Depuran aguas residuales, fertilizan suelos, forman el <b>zooplancton</b>','<b>Malaria</b> (Plasmodium, la transmite el mosquito Anopheles), <b>toxoplasmosis</b> (Toxoplasma), <b>amebiosis</b> (ameba)'],
+  tr:'Proto-<b>ZOO</b>: animalitos de una sola célula que viven donde hay agua.'},
+ {n:'Algas',c:'var(--alga)',ic:'algaverde',r:['<b>Protoctista</b> (como los protozoos)','Una (euglena, volvox) o muchas (lechuga de mar, nori, wakame)','<b>Eucariota de tipo vegetal</b>: cloroplastos con clorofila y pared','<b>Autótrofas</b>: fotosíntesis (materia inorgánica + luz → materia orgánica + O₂)','Algunas unicelulares con <b>flagelos</b> (euglena); las pluricelulares, fijas a las rocas','Asexual (bipartición, fragmentación, esporas) o sexual (gametos)','Producen <b>O₂</b>, el <b>fitoplancton</b> es la base de la cadena trófica, alimento, <b>agar-agar</b>','Algunas producen toxinas: <b>mareas rojas</b>'],
+  extra:'<b>Colores:</b> verdes = <b>clorofitas</b> (arriba), pardas = <b>feofitas</b> (en medio), rojas = <b>rodofitas</b> (abajo).',tr:'<b>Semáforo del revés</b>: verde arriba, pardo en medio, rojo abajo.'},
+ {n:'Hongos',c:'var(--hongo)',ic:'champi',r:['<b>Fungi</b>','Una (<b>levaduras</b>) o muchas (<b>mohos</b> y <b>setas</b>), pero sin tejidos','Eucariota con pared de <b>quitina</b>. <b>Sin clorofila</b>','<b>Heterótrofos</b>: saprófitos, simbióticos (líquenes) o parásitos','No se desplazan: fijos en el suelo o sobre frutas, pan o plantas','Por <b>esporas</b>: micelio bajo tierra → sale la seta → suelta esporas → nuevos hongos','Champiñón y trufas, humus, <b>penicilina</b> (de un moho), pan, vino y cerveza (levaduras), líquenes = indicadores de contaminación','<b>Pie de atleta</b>'],
+  extra:'<b>Seta de arriba abajo:</b> sombrerillo, laminillas (con esporas), anillo, pie, volva e hifas (todas juntas = micelio).',tr:'Parece una planta, pero <b>no tiene clorofila</b>: no hace la fotosíntesis, come como tú.'},
+ {n:'Virus',c:'var(--virus)',ic:'virus',r:['Ninguno: va fuera de los reinos','<b>Ninguna</b>','No tiene células','—','—','—','—','—'],tr:'Sin células <b>no hay vida</b>: por eso el virus no es un ser vivo.',short:true}
+];
+$('#fichas').innerHTML=FICHAS.map(f=>`<div class="ficha" style="--c:${f.c}"><div class="fh">${IC[f.ic]}<div><h3>${f.n}</h3><span class="rk">${f.short?'No es un ser vivo':'Ser vivo'}</span></div></div>
+ ${f.short?`<dl><dt>¿Por qué?</dt><dd>No está formado por células, así que <b>no es un ser vivo</b> y no pertenece a ningún reino.</dd></dl>`:`<dl>${ROWS.map((r,i)=>`<dt>${r}</dt><dd>${f.r[i]}</dd>`).join('')}${f.extra?`<dt>Además</dt><dd>${f.extra}</dd>`:''}</dl>`}
+ <div class="tr">💡 ${f.tr}</div></div>`).join('');
+
+/* ---------- 3 · trampas (fallos del Examen A del 3-12 y del panel) ---------- */
+const TRAMPAS=[
+ ['La ameba es una bacteria (Monera)','La ameba es un <b>protozoo</b>: reino <b>Protoctista</b>','Monera = solo bacterias (las únicas sin núcleo). Proto<b>zoo</b> = animalito con núcleo → Protoctista.'],
+ ['El tripanosoma se mueve con cilios','El tripanosoma tiene un <b>flagelo</b>: es un <b>flagelado</b>','<b>Tripa</b>nosoma: arrastra una «tripa» larga detrás… ¡su flagelo, que se mueve como un látigo!'],
+ ['El toxoplasma (o el plasmodium) se mueve','<b>Plasmodium</b> y <b>Toxoplasma</b> no se mueven: son <b>esporozoos</b> (inmóviles y patógenos)','<b>P</b> y <b>T</b> = <b>P</b>arados <b>T</b>otalmente… y te ponen enferma.'],
+ ['«Falsos pies» = no sé qué grupo','Los falsos pies son <b>pseudópodos</b>, de los <b>rizópodos</b>, como la <b>ameba</b>','Rizó-<b>podos</b> y pseudó-<b>podos</b>: los dos terminan en <b>podo = pie</b>.'],
+ ['Los hongos son autótrofos, como las plantas','Los hongos son <b>heterótrofos</b>: no tienen clorofila','Si no es verde por dentro (sin clorofila), no hace la fotosíntesis: tiene que comer.'],
+ ['No me sé ordenar la reproducción del hongo','<b>1.</b> Micelio bajo tierra → <b>2.</b> sale la seta → <b>3.</b> la seta suelta <b>esporas</b> → <b>4.</b> nuevos hongos','La seta es un <b>salero de esporas</b> 🧂: sale del suelo solo para echarlas.'],
+ ['No sé de dónde sale la penicilina','La <b>penicilina</b> (un antibiótico) sale de algunos <b>mohos</b> (hongos)','<b>M</b>oho → <b>M</b>edicina.'],
+ ['No me sale «saprófitas»','<b>Saprófitas</b> (o descomponedoras): comen restos en descomposición','Las saprófitas son las <b>basureras</b> del planeta: se comen lo podrido.'],
+ ['Todos los protozoos son malos','No: los saprófitos <b>depuran aguas residuales</b> y fertilizan suelos, y otros forman el <b>zooplancton</b>','Hay protozoos malos (malaria, toxoplasmosis, amebiosis)… y protozoos que limpian.']
+];
+$('#trampas').innerHTML=TRAMPAS.map(([no,si,tk])=>`<div class="trap"><div class="no">❌ ${no}</div><div class="si">✅ ${si}</div><div class="tk">💡 ${tk}</div></div>`).join('');
+
+/* ---------- 4 · tápalo y dilo (primero sus trampas) ---------- */
+const CARDS=[
+ ['ameba','¿A qué reino pertenece la ameba?','<b>Protoctista</b>: es un protozoo.'],
+ ['tripa','¿Cómo se mueve el tripanosoma?','Con un <b>flagelo</b>, como un látigo: es un <b>flagelado</b>.'],
+ ['espo','¿Cómo se mueven Plasmodium y Toxoplasma?','<b>No se mueven</b>: son <b>esporozoos</b> (inmóviles y patógenos).'],
+ ['pseudo','¿Quién se mueve con «falsos pies»? ¿Cómo se llaman?','La <b>ameba</b> (un rizópodo). Se llaman <b>pseudópodos</b>.'],
+ ['parame','¿Cómo se mueve el paramecio?','Con <b>cilios</b>, cortos y muchos: es un <b>ciliado</b>.'],
+ ['hongohet','¿Los hongos son autótrofos o heterótrofos? ¿Por qué?','<b>Heterótrofos</b>: no tienen cloroplastos ni clorofila.'],
+ ['hongorep','¿Cómo se reproduce un hongo? Dilo en orden.','Por <b>esporas</b>: micelio bajo tierra → sale la seta → suelta esporas → nuevos hongos.'],
+ ['penic','¿De dónde se saca la penicilina?','De algunos <b>mohos</b> (hongos).'],
+ ['sapro','¿Qué son las bacterias saprófitas?','Las que comen <b>materia orgánica en descomposición</b> (descomponedoras), como las del suelo.'],
+ ['protobuen','¿Todos los protozoos son perjudiciales?','<b>No</b>: los saprófitos depuran aguas residuales y fertilizan suelos, y otros forman el zooplancton.'],
+ ['malaria','¿Qué produce Plasmodium? ¿Quién lo transmite?','La <b>malaria</b> o paludismo. Lo transmite el mosquito <b>Anopheles</b>.'],
+ ['toxo','¿Qué enfermedad produce Toxoplasma?','La <b>toxoplasmosis</b>.'],
+ ['reinos','¿Cuáles son los tres reinos del tema?','<b>Monera, Protoctista y Fungi</b> (Mo-Pro-Fu).'],
+ ['virus','¿Por qué el virus no es un ser vivo?','Porque <b>no está formado por células</b>.'],
+ ['procar','¿Qué es una célula procariota? ¿Quién la tiene?','Una célula <b>sin núcleo</b> (el ADN está libre en el citoplasma). La tienen las <b>bacterias</b>.'],
+ ['unicel','¿Las bacterias son unicelulares o pluricelulares?','<b>Unicelulares</b>: una sola célula.'],
+ ['bipart','¿Cómo se reproduce una bacteria? Dilo en orden.','Por <b>bipartición</b>: crece y duplica su ADN → se estrangula por el centro → 2 células hijas iguales.'],
+ ['formas','Di las cuatro formas de las bacterias.','<b>Coco</b> (bola), <b>bacilo</b> (bastón), <b>vibrio</b> (coma) y <b>espirilo</b> (espiral).'],
+ ['aerob','¿Qué es una bacteria aerobia? ¿Y una anaerobia estricta?','<b>Aerobia</b>: necesita O₂. <b>Anaerobia estricta</b>: si hay O₂, se muere.'],
+ ['flora','¿Qué es la flora intestinal?','Bacterias <b>simbióticas</b> de tu intestino: te ayudan con las defensas y a absorber nutrientes.'],
+ ['celulas','¿Qué célula tienen los protozoos? ¿Y las algas?','Las dos son eucariotas: la del protozoo es de tipo <b>animal</b>; la del alga, de tipo <b>vegetal</b>.'],
+ ['protoalga','¿Cuál es la gran diferencia entre protozoos y algas?','Los protozoos son <b>heterótrofos</b>; las algas son <b>autótrofas</b> (hacen la fotosíntesis).'],
+ ['foto','¿Qué es la fotosíntesis?','<b>Materia inorgánica + luz del sol → materia orgánica + oxígeno (O₂)</b>.'],
+ ['prof','¿A qué profundidad vive cada alga?','<b>Verdes</b> arriba, <b>pardas</b> en medio, <b>rojas</b> abajo (semáforo del revés).'],
+ ['nombres','¿Cómo se llaman las algas verdes, rojas y pardas?','Verdes: <b>clorofitas</b>. Rojas: <b>rodofitas</b>. Pardas: <b>feofitas</b>.'],
+ ['plancton','¿Qué es el fitoplancton? ¿Y el zooplancton?','<b>Fitoplancton</b> = algas (base de la cadena trófica). <b>Zooplancton</b> = protozoos.'],
+ ['quitina','¿De qué es la pared de los hongos?','De <b>quitina</b>.'],
+ ['micelio','¿Qué es el micelio?','El conjunto de todas las <b>hifas</b> de un hongo.'],
+ ['seta','Di las partes de la seta de arriba abajo.','<b>Sombrerillo, laminillas, anillo, pie, volva e hifas</b> (So-La-A-Pi-Vo-Hi).'],
+ ['liquen','¿Qué es un liquen? ¿De qué reino es?','La <b>simbiosis de un hongo y un alga</b>. Es del reino <b>Fungi</b>.'],
+ ['levad','¿Cómo consiguen energía las levaduras y qué sueltan?','Por <b>fermentación</b>, sin oxígeno. Sueltan <b>CO₂</b> y etanol (pan, vino y cerveza).'],
+ ['mareas','¿Por qué algunas algas son perjudiciales?','Producen toxinas que provocan las <b>mareas rojas</b>.']
+];
+let Q=[],idx=0,okFirst=0,seen={},got={};const total=CARDS.length;
+function startRound(){Q=CARDS.slice();idx=0;okFirst=0;seen={};got={};drawCard()}
+function drawCard(){
+  const tp=$('#tp');
+  if(idx>=Q.length){
+    S.rounds=(S.rounds||0)+1;S.stars.tapalo=1;save();marks();confetti();
+    if(window.Cuenta)Cuenta.ev('round',{b:'esq',m:'tapalo',ok:okFirst,n:total});
+    tp.innerHTML=`${MIC('wow')}<div class="q">¡Ya te las sabes todas! 🎉</div><p class="say">A la primera: <b>${okFirst} de ${total}</b>. Las que fallaste ya las has repetido hasta saberlas.<br>Ahora, el paso 5 con tu madre… y después, el <b>Examen B</b>.</p><button class="big" id="again">Otra vuelta</button><a class="big" style="display:block;background:#7a52c7;box-shadow:0 3px 0 #5a3a9c" href="../examen/">📝 Ir al mini examen</a>`;
+    $('#again').onclick=startRound;return;
+  }
+  const [k,q,a]=Q[idx],pend=Q.length-idx;
+  tp.innerHTML=`<div class="bar"><i style="width:${Math.round(100*Object.keys(got).length/total)}%"></i></div><div class="meta">${idx<total?`Pregunta ${idx+1} de ${total}`:`🔁 Las que no sabías: quedan ${pend}`}</div>
+   <div class="q">${q}</div><p class="say">🗣️ Dilo en voz alta antes de mirar.</p><div class="a" id="ans">${a}</div>
+   <div id="act"><button class="big" id="show">👀 Ver la respuesta</button></div>`;
+  $('#show').onclick=()=>{$('#ans').classList.add('on');$('#act').innerHTML=`<div class="two"><button class="big no" id="no">🔁 No lo sabía</button><button class="big ok" id="yes">✅ Lo sabía</button></div>`;
+    $('#yes').onclick=()=>mark(true);$('#no').onclick=()=>mark(false)};
+  function mark(ok){
+    const isFirst=!seen[k];seen[k]=1;if(ok)got[k]=1;
+    if(isFirst&&ok)okFirst++;
+    S.known[k]=ok?(S.known[k]||0)+1:0;save();
+    if(window.Cuenta)Cuenta.ev('q',{b:'esq',m:'tapalo',id:'esq-'+k,l:q.length>70?q.slice(0,68)+'…':q,ok,first:isFirst});
+    if(!ok)Q.push(Q[idx]);idx++;drawCard();
+  }
+}
+
+/* ---------- 5 · explícaselo a mamá ---------- */
+const EXPL=[
+ ['¿Qué es una bacteria y cómo se reproduce?','Es un ser vivo de una sola célula, procariota (sin núcleo, con el ADN libre en el citoplasma), del reino Monera. Se reproduce por bipartición: duplica su ADN, se estrangula y salen dos hijas iguales.'],
+ ['¿Cómo se mueve cada tipo de protozoo? Dime un ejemplo de cada uno.','Ciliados, con cilios (paramecio). Flagelados, con flagelos (tripanosoma). Rizópodos, con pseudópodos o falsos pies (ameba). Esporozoos, no se mueven (Plasmodium y Toxoplasma).'],
+ ['¿En qué se parecen y en qué se diferencian los protozoos y las algas?','Se parecen en que los dos son del reino Protoctista y son eucariotas. Se diferencian en que el protozoo es de tipo animal y heterótrofo, y el alga es de tipo vegetal y autótrofa (hace la fotosíntesis).'],
+ ['¿Por qué los hongos no son plantas?','Porque no tienen cloroplastos ni clorofila: no pueden hacer la fotosíntesis y son heterótrofos. Además, su pared es de quitina y no forman tejidos.'],
+ ['¿Cómo se reproduce un hongo?','Por esporas. El micelio está bajo tierra, de él sale la seta (el cuerpo reproductor), la seta suelta las esporas y de ellas salen nuevos hongos.'],
+ ['Dime dos microorganismos buenos y dos malos, y por qué.','Buenos, por ejemplo: las bacterias del yogur, las levaduras (pan, vino y cerveza), el moho de la penicilina, las algas que producen oxígeno o los protozoos que depuran aguas. Malos: Plasmodium (malaria), Toxoplasma (toxoplasmosis), Salmonella (salmonelosis), el hongo del pie de atleta o las algas de las mareas rojas.'],
+ ['¿Por qué el virus no es un ser vivo?','Porque no está formado por células. Por eso no está en ningún reino.']
+];
+$('#explica').innerHTML=EXPL.map(([q,a],i)=>`<details class="ex"><summary><b>${i+1}.</b> ${q}</summary><div class="r">👩 Respuesta para comprobar: ${a}</div></details>`).join('');
+
+/* ---------- progreso ---------- */
+function marks(){
+  const n=STEPS.filter(([,k])=>S.stars[k]).length;
+  $('#stars').textContent=`⭐ ${n} de 5 pasos hechos`;
+  $('#steps').innerHTML=STEPS.map(([id,k,t],i)=>`<a href="#${id}" class="${S.stars[k]?'hecho':''}"><i>${S.stars[k]?'✓':i+1}</i>${t}</a>`).join('');
+  $$('button.done').forEach(b=>{const on=!!S.stars[b.dataset.s];b.classList.toggle('on',on)});
+  const msg=n===0?'Lo que se lee no se queda. Lo que <b>tú cuentas</b>, sí. Haz los 5 pasos en orden: son unos 40 minutos. Al final, te sabrás el tema contándolo tú. 💪'
+   :n<5?`Vas por el paso ${STEPS.findIndex(([,k])=>!S.stars[k])+1}. ¡Sigue así!`:'¡Hecho! Ahora haz el <b>Examen B</b> y verás la diferencia. 🚀';
+  $('#hguide').innerHTML=guide(n>=5?'wow':'happy',msg);
+}
+$$('button.done').forEach(b=>b.onclick=()=>{const k=b.dataset.s;S.stars[k]=S.stars[k]?0:1;save();marks();if(S.stars[k]&&window.Cuenta)Cuenta.ev('step',{b:'esq',id:k,l:'Esquema · '+k})});
+function confetti(){const c=document.createElement('div');c.className='confetti';const cols=['#119c8f','#2f6fd6','#ef8a17','#d9467a','#7a52c7','#2fa866'];for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%6];e.style.animationDelay=Math.random()*.5+'s';e.style.animationDuration=1.2+Math.random()*.9+'s';c.appendChild(e)}document.body.appendChild(c);setTimeout(()=>c.remove(),2600)}
+marks();startRound();
+(async()=>{if(!window.Cuenta)return;const me=await Cuenta.gate();if(me){S=Object.assign({stars:{},known:{},rounds:0},await Cuenta.load(APP,S));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}marks()}})();
+window.__esq={CARDS,get S(){return S}};
+})();
+</script>
+</body>
+</html>
