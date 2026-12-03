@@ -101,7 +101,8 @@ const MATERIAS=[
  {id:'geografia',name:'Geografía',c:'var(--geo)',bg:'#e4eefc',icon:'geo',sub:'Mapas, países y capitales',
   temas:[{n:'🌍',name:'Europa: países y capitales',desc:'36 países en 5 bloques',href:'geografia/europa/',stars:europaStars,total:10}]},
  {id:'biologia',name:'Biología',c:'var(--bio)',bg:'#dff4f1',icon:'bio',sub:'Biología y Geología · 1º ESO',nuevo:true,
-  temas:[{n:'🧠',name:'Esquema para que se quede',desc:'✨ ¡Nuevo! Todo el tema en 5 pasos: mapa, fichas, tus trampas, «Tápalo y dilo» y explícaselo a mamá',href:'biologia/esquema/',stars:()=>bioStars('laura-bio-esq-v1'),total:5},
+  temas:[{n:'✍️',name:'Contesta como en el examen',desc:'✨ ¡Nuevo! Preguntas para desarrollar: escribes tu respuesta y Micro te la corrige como la profe',href:'biologia/contesta/',stars:()=>bioStars('laura-bio-des-v1'),total:17},
+         {n:'🧠',name:'Esquema para que se quede',desc:'Todo el tema en 5 pasos: mapa, fichas, tus trampas, «Tápalo y dilo» y explícaselo a mamá',href:'biologia/esquema/',stars:()=>bioStars('laura-bio-esq-v1'),total:5},
          {n:'📝',name:'Mini examen de Microorganismos',desc:'Exámenes de prueba con nota sobre 10 para el viernes. Salen más las que más te cuestan',href:'biologia/examen/',stars:()=>bioStars('laura-bio-exam-v1'),total:3},
          {n:'2',name:'Microorganismos',desc:'5 bloques, Desafío final y álbum de cromos',href:'biologia/tema-2/',stars:()=>bioStars('laura-bio-t2-v1'),total:11}]},
  {id:'matematicas',name:'Matemáticas',c:'var(--mat)',bg:'#fde9e0',icon:'mat',sub:'Matemáticas · 1º ESO',
@@ -170,7 +171,7 @@ addEventListener('hashchange',route);addEventListener('pageshow',route);route();
 (async()=>{const me=await Cuenta.gate();if(!me)return;
   document.getElementById('hello').textContent=`¡Hola, ${me.name||me.user}! 👋`;
   const w=document.getElementById('who');w.style.display='inline';w.textContent=`¿No eres ${me.name||me.user}? Cambiar de usuario`;w.onclick=()=>Cuenta.logout();
-  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx,bq]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam'),Cuenta.remote('bio-esq')]);if(bx)REMOTE['laura-bio-exam-v1']=bx;if(bq)REMOTE['laura-bio-esq-v1']=bq;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
+  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx,bq,bd]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam'),Cuenta.remote('bio-esq'),Cuenta.remote('bio-des')]);if(bd)REMOTE['laura-bio-des-v1']=bd;if(bx)REMOTE['laura-bio-exam-v1']=bx;if(bq)REMOTE['laura-bio-esq-v1']=bq;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
 </script>
 </body>
 </html>
