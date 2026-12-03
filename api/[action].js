@@ -250,6 +250,33 @@ A['ia-prueba'] = async (req, res) => {
   send(res, 200, { env: process.env.VERCEL_ENV, oidc: !!oidc(req), model: model || AI_MODEL, out });
 };
 
+/* ---------- mensajes del tutor (pop-up en la web) ---------- */
+A.aviso = async (req, res) => {
+  const u = await studentFrom(req); if (!u) return send(res, 401, { error: 'auth' });
+  const raw = await one('GET', 'aviso:' + u), a = raw ? JSON.parse(raw) : null;
+  if (req.method === 'POST') {
+    const b = await body(req);
+    if (a && b.id === a.id && !a.seen) { a.seen = Date.now(); await one('SET', 'aviso:' + u, JSON.stringify(a)); }
+    return send(res, 200, { ok: true });
+  }
+  send(res, 200, { aviso: a && !a.seen ? { id: a.id, text: a.text, from: a.from, link: a.link, linkTxt: a.linkTxt } : null });
+};
+
+A['admin-aviso'] = async (req, res) => {
+  if (!(await isAdmin(req))) return send(res, 401, { error: 'auth' });
+  if (req.method === 'POST') {
+    const b = await body(req), u = cleanUser(b.user), text = String(b.text || '').trim().slice(0, 600);
+    if (!u || !text) return send(res, 400, { error: 'Escribe el mensaje' });
+    const link = /^\/[a-z0-9\/#=-]*$/i.test(String(b.link || '')) ? String(b.link) : '';
+    const a = { id: newToken().slice(0, 12), text, from: clip(b.from, 30) || 'Dani', link, linkTxt: link ? clip(b.linkTxt, 60) : '', t: Date.now(), seen: null };
+    await one('SET', 'aviso:' + u, JSON.stringify(a));
+    return send(res, 200, { ok: true, aviso: a });
+  }
+  const u = cleanUser(req.query && req.query.user); if (!u) return send(res, 400, { error: 'user' });
+  const raw = await one('GET', 'aviso:' + u);
+  send(res, 200, { aviso: raw ? JSON.parse(raw) : null });
+};
+
 /* ---------- tutor ---------- */
 A['admin-status'] = async (req, res) => send(res, 200, { configured: !!(await one('EXISTS', 'admin:pass')), db: !!URL_ });
 
@@ -291,7 +318,7 @@ A['admin-users'] = async (req, res) => {
   }
   if (req.method === 'DELETE') {
     const u = cleanUser(req.query && req.query.user); if (!u) return send(res, 400, { error: 'user' });
-    await redis(['DEL', 'user:' + u, 'ev:' + u, 'resp:' + u, ...APPS.flatMap(a => [`prog:${u}:${a}`, `ctl:${u}:${a}`])], ['SREM', 'users', u]);
+    await redis(['DEL', 'user:' + u, 'ev:' + u, 'resp:' + u, 'aviso:' + u, ...APPS.flatMap(a => [`prog:${u}:${a}`, `ctl:${u}:${a}`])], ['SREM', 'users', u]);
     return send(res, 200, { ok: true });
   }
   const users = (await one('SMEMBERS', 'users')) || [];

@@ -139,7 +139,41 @@
     addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush() });
     addEventListener('pagehide', flush);
     ev('open', { page: location.pathname });
+    startAvisos();
   }
+
+  /* ---------- mensajes del tutor: pop-up con lo que escribe Dani desde el panel ---------- */
+  const ACSS = `#avs{position:fixed;inset:0;z-index:60;background:rgba(20,28,40,.55);display:flex;align-items:center;justify-content:center;padding:18px;font-family:Nunito,system-ui,sans-serif;animation:avf .25s}
+  #avs .c{position:relative;width:100%;max-width:400px;background:linear-gradient(170deg,#fffdf3,#fff3c4);border:3px solid #f0c419;border-radius:26px;padding:22px 20px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.25);animation:avp .5s cubic-bezier(.3,1.6,.6,1)}
+  #avs .e{font-size:58px;line-height:1;display:inline-block;animation:avw 1.4s ease-in-out infinite;transform-origin:50% 80%}
+  #avs h2{font-family:Fredoka,Nunito,sans-serif;font-size:24px;margin:8px 0 6px;color:#7a5600}
+  #avs p{margin:0 0 16px;font-size:18px;line-height:1.45;font-weight:700;color:#1f2a37;white-space:pre-line}
+  #avs a,#avs button{display:block;width:100%;font:inherit;font-family:Fredoka,Nunito,sans-serif;font-size:18px;font-weight:600;padding:13px;border-radius:16px;border:0;cursor:pointer;text-decoration:none;margin-top:8px}
+  #avs a{background:#119c8f;color:#fff;box-shadow:0 3px 0 #0e7c72}
+  #avs button{background:#fff;color:#1f2a37;border:1px solid #e7e0d2;box-shadow:0 2px 0 #e7e0d2}
+  #avs i{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;animation:avc 1.8s linear forwards;pointer-events:none}
+  @keyframes avf{from{opacity:0}}@keyframes avp{from{transform:scale(.7);opacity:0}}
+  @keyframes avw{50%{transform:rotate(-12deg) scale(1.1)}}@keyframes avc{to{transform:translateY(105vh) rotate(540deg)}}`;
+  let avBusy = false;
+  async function checkAviso() {
+    if (!me || offline || avBusy || document.getElementById('avs') || document.visibilityState !== 'visible') return;
+    avBusy = true;
+    try {
+      const r = await api('aviso'); const a = r && r.aviso; if (!a) return;
+      if (!document.getElementById('avcss')) { const s = document.createElement('style'); s.id = 'avcss'; s.textContent = ACSS; document.head.appendChild(s) }
+      const esc = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const d = document.createElement('div'); d.id = 'avs';
+      const cols = ['#119c8f', '#f0c419', '#e0484d', '#2f6fd6', '#7a52c7', '#2fa866'];
+      d.innerHTML = `<div class="c"><span class="e">💌</span><h2>¡Mensaje de ${esc(a.from || 'Dani')}!</h2><p>${esc(a.text)}</p>
+        ${a.link ? `<a href="${esc(a.link)}" id="avgo">${esc(a.linkTxt || '¡Vamos!')}</a>` : ''}<button id="avok">${a.link ? 'Ahora no' : '¡Gracias! 💪'}</button></div>` +
+        Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 6]};animation-delay:${(Math.random() * .7).toFixed(2)}s"></i>`).join('');
+      document.body.appendChild(d);
+      const seen = how => { ev('aviso-visto', { id: a.id, how }); flush(); api('aviso', { method: 'POST', body: { id: a.id }, keepalive: true }).catch(() => { }) };
+      d.querySelector('#avok').onclick = () => { seen('ok'); d.remove() };
+      if (a.link) d.querySelector('#avgo').onclick = () => seen('link');
+    } catch (e) { } finally { avBusy = false }
+  }
+  function startAvisos() { setTimeout(checkAviso, 1500); setInterval(checkAviso, 45000); addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAviso() }) }
 
   async function remote(app) { if (!me || offline) return null; try { return (await api('state?app=' + app)).progress } catch (e) { return null } }
   window.Cuenta = { gate, load, save, ev, flush, logout, remote, get me() { return me }, get offline() { return offline } };
