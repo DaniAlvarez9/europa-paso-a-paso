@@ -259,7 +259,7 @@ A.aviso = async (req, res) => {
     if (a && b.id === a.id && !a.seen) { a.seen = Date.now(); await one('SET', 'aviso:' + u, JSON.stringify(a)); }
     return send(res, 200, { ok: true });
   }
-  send(res, 200, { aviso: a && !a.seen ? { id: a.id, text: a.text, from: a.from, link: a.link, linkTxt: a.linkTxt } : null });
+  send(res, 200, { aviso: a && !a.seen ? { id: a.id, text: a.text, from: a.from, img: a.img, link: a.link, linkTxt: a.linkTxt } : null });
 };
 
 A['admin-aviso'] = async (req, res) => {
@@ -268,7 +268,8 @@ A['admin-aviso'] = async (req, res) => {
     const b = await body(req), u = cleanUser(b.user), text = String(b.text || '').trim().slice(0, 600);
     if (!u || !text) return send(res, 400, { error: 'Escribe el mensaje' });
     const link = /^\/[a-z0-9\/#=-]*$/i.test(String(b.link || '')) ? String(b.link) : '';
-    const a = { id: newToken().slice(0, 12), text, from: clip(b.from, 30) || 'Dani', link, linkTxt: link ? clip(b.linkTxt, 60) : '', t: Date.now(), seen: null };
+    const img = /^\/shared\/img\/[a-z0-9-]+\.(webp|png|jpg)$/.test(String(b.img || '')) ? String(b.img) : '';
+    const a = { id: newToken().slice(0, 12), text, from: clip(b.from, 30) || 'Dani', img, link, linkTxt: link ? clip(b.linkTxt, 60) : '', t: Date.now(), seen: null };
     await one('SET', 'aviso:' + u, JSON.stringify(a));
     return send(res, 200, { ok: true, aviso: a });
   }

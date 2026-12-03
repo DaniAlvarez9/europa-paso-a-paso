@@ -153,7 +153,17 @@
   #avs button{background:#fff;color:#1f2a37;border:1px solid #e7e0d2;box-shadow:0 2px 0 #e7e0d2}
   #avs i{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;animation:avc 1.8s linear forwards;pointer-events:none}
   @keyframes avf{from{opacity:0}}@keyframes avp{from{transform:scale(.7);opacity:0}}
-  @keyframes avw{50%{transform:rotate(-12deg) scale(1.1)}}@keyframes avc{to{transform:translateY(105vh) rotate(540deg)}}`;
+  @keyframes avw{50%{transform:rotate(-12deg) scale(1.1)}}@keyframes avc{to{transform:translateY(105vh) rotate(540deg)}}
+  #avs .ph{position:relative;width:132px;height:132px;margin:-74px auto 0;animation:avin .9s cubic-bezier(.3,1.6,.6,1),avbob 2.6s ease-in-out .9s infinite}
+  #avs .ph img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 0 0 4px #f0c419,0 8px 22px rgba(0,0,0,.25);animation:avglow 1.8s ease-in-out infinite}
+  #avs .ph .hi{position:absolute;right:-12px;bottom:4px;font-size:40px;transform-origin:70% 80%;animation:avhi 1.2s ease-in-out infinite}
+  #avs .ph .st{position:absolute;font-size:20px;animation:avtw 1.6s ease-in-out infinite}
+  #avs .c.wp{padding-top:76px;margin-top:56px}
+  @keyframes avin{from{transform:translateY(-60px) scale(.3) rotate(-20deg);opacity:0}}
+  @keyframes avbob{50%{transform:translateY(-6px) rotate(-3deg)}}
+  @keyframes avhi{0%,100%{transform:rotate(0)}20%{transform:rotate(22deg)}40%{transform:rotate(-10deg)}60%{transform:rotate(18deg)}80%{transform:rotate(-4deg)}}
+  @keyframes avglow{50%{box-shadow:0 0 0 7px #f0c419,0 8px 26px rgba(240,196,25,.55)}}
+  @keyframes avtw{50%{transform:scale(1.4) rotate(20deg);opacity:.6}}`;
   let avBusy = false;
   async function checkAviso() {
     if (!me || offline || avBusy || document.getElementById('avs') || document.visibilityState !== 'visible') return;
@@ -164,7 +174,8 @@
       const esc = x => String(x || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
       const d = document.createElement('div'); d.id = 'avs';
       const cols = ['#119c8f', '#f0c419', '#e0484d', '#2f6fd6', '#7a52c7', '#2fa866'];
-      d.innerHTML = `<div class="c"><span class="e">💌</span><h2>¡Mensaje de ${esc(a.from || 'Dani')}!</h2><p>${esc(a.text)}</p>
+      const top = a.img ? `<div class="ph"><img src="${esc(a.img)}" alt=""><span class="hi">👋</span><span class="st" style="left:-16px;top:6px">✨</span><span class="st" style="right:-6px;top:-10px;animation-delay:.6s">⭐</span></div>` : '<span class="e">💌</span>';
+      d.innerHTML = `<div class="c${a.img ? ' wp' : ''}">${top}<h2>¡Mensaje de ${esc(a.from || 'Dani')}!</h2><p>${esc(a.text)}</p>
         ${a.link ? `<a href="${esc(a.link)}" id="avgo">${esc(a.linkTxt || '¡Vamos!')}</a>` : ''}<button id="avok">${a.link ? 'Ahora no' : '¡Gracias! 💪'}</button></div>` +
         Array.from({ length: 36 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${cols[i % 6]};animation-delay:${(Math.random() * .7).toFixed(2)}s"></i>`).join('');
       document.body.appendChild(d);
