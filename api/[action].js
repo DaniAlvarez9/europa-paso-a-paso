@@ -273,6 +273,7 @@ A['admin-aviso'] = async (req, res) => {
     return send(res, 200, { ok: true, aviso: a });
   }
   const u = cleanUser(req.query && req.query.user); if (!u) return send(res, 400, { error: 'user' });
+  if (req.method === 'DELETE') { await one('DEL', 'aviso:' + u); return send(res, 200, { ok: true }); }
   const raw = await one('GET', 'aviso:' + u);
   send(res, 200, { aviso: raw ? JSON.parse(raw) : null });
 };
