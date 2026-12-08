@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Pregúntale a Numi · Matemáticas · Estudia con Laura</title>
+<meta name="theme-color" content="#b8461f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/dudas.css">
+<!-- «Pregúntale a Numi» (8-12-2026): tutor de dudas de Matemáticas. Motor común en shared/dudas.js; temario en el servidor (api, DUDAS['mat-dudas']). -->
+</head>
+<body>
+<script src="/shared/cuenta.js"></script>
+<script src="/shared/mascotas.js"></script>
+<script>
+window.DUDAS = {
+  app: 'mat-dudas', nombre: 'Numi', materia: 'Matemáticas', mascota: m => NUMI(m),
+  color: '#e0603a', dark: '#b8461f', soft: '#fde9e0',
+  examen: null, volver: { href: '../../#matematicas', txt: '← Matemáticas' },
+  saludo: '<p><b>¡Hola, Laura!</b> Soy Numi 🔢</p><p>Pregúntame lo que no entiendas de Mates y te lo explico como tu profe, paso a paso. Si me escribes un ejercicio, lo hacemos juntas. También te puedo poner <b>ejercicios de práctica</b>.</p>',
+  sugerencias: ['¿Cómo sé cuándo usar el m.c.m. y cuándo el m.c.d.?', 'Ayúdame con una división de dos cifras: 7.392 : 24', 'Explícame el orden de las operaciones combinadas', '¿Cómo se descompone un número en factores primos?', 'Explícame el método fiesta de las raíces', 'Ponme un ejercicio de práctica']
+};
+</script>
+<script src="/shared/dudas.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Pregúntale a Globi · Geografía · Estudia con Laura</title>
+<meta name="theme-color" content="#1f53a8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/dudas.css">
+<!-- «Pregúntale a Globi» (8-12-2026): tutor de dudas de Geografía. Motor común en shared/dudas.js; temario en el servidor (api, DUDAS['geo-dudas']). -->
+</head>
+<body>
+<script src="/shared/cuenta.js"></script>
+<script src="/shared/mascotas.js"></script>
+<script>
+window.DUDAS = {
+  app: 'geo-dudas', nombre: 'Globi', materia: 'Geografía', mascota: m => GLOBI(m),
+  color: '#2f6fd6', dark: '#1f53a8', soft: '#e4eefc',
+  examen: null, volver: { href: '../../#geografia', txt: '← Geografía' },
+  saludo: '<p><b>¡Hola, Laura!</b> Soy Globi 🌍</p><p>Pregúntame lo que quieras de los países y capitales de Europa: dónde está cada país, con quién tiene frontera o un truco para no olvidar una capital. También te puedo <b>hacer preguntas</b>.</p>',
+  sugerencias: ['Dame trucos para las capitales del Este', '¿Dónde está Moldavia y cuál es su capital?', '¿Qué países tienen frontera con Alemania?', 'No me aclaro con los Balcanes', 'Hazme preguntas de capitales, de una en una']
+};
+</script>
+<script src="/shared/dudas.js"></script>
+</body>
+</html>

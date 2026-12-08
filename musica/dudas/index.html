@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Pregúntale a Corchi · Música · Estudia con Laura</title>
+<meta name="theme-color" content="#5b3a9e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/dudas.css">
+<!-- «Pregúntale a Corchi» (8-12-2026): tutor de dudas de Música. Motor común en shared/dudas.js; temario en el servidor (api, DUDAS['mus-dudas']). -->
+</head>
+<body>
+<script src="/shared/cuenta.js"></script>
+<script src="/shared/mascotas.js"></script>
+<script>
+window.DUDAS = {
+  app: 'mus-dudas', nombre: 'Corchi', materia: 'Música', mascota: m => CORCHI(m),
+  color: '#7a52c7', dark: '#5b3a9e', soft: '#efe8fb',
+  examen: null, volver: { href: '../../#musica', txt: '← Música' },
+  saludo: '<p><b>¡Hola, Laura!</b> Soy Corchi 🎵</p><p>Pregúntame lo que no entiendas del tema <i>Sound</i>, en español o en inglés. Te lo explico fácil y te doy las palabras clave en inglés para el examen. También te puedo hacer <b>preguntas como en el examen</b>.</p>',
+  sugerencias: ['Explícame el camino del sonido por el oído', '¿Cuáles son las 4 cualidades del sonido?', '¿Cuánto dura cada figura? (whole, half, quarter…)', 'What is the Doppler effect?', '¿A qué velocidad va el sonido en el agua?', 'Hazme preguntas de examen en inglés, de una en una']
+};
+</script>
+<script src="/shared/dudas.js"></script>
+</body>
+</html>

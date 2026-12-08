@@ -68,7 +68,7 @@ function home() {
   const byB = {}; P.forEach(q => (byB[q.b] = byB[q.b] || []).push(q));
   $('#home').innerHTML = `<div class="pad">
     <a class="tohub" href="${C.volver.href}">${esc(C.volver.txt)}</a>
-    <h1 class="tt">Contesta <span>como en el examen</span> ✍️</h1>
+    <h1 class="tt">${C.titulo || 'Contesta <span>como en el examen</span> ✍️'}</h1>
     ${countdown()}
     ${guide(done.length ? 'happy' : 'wow', hello)}
     <div class="card prog"><h3>🏅 Preguntas dominadas</h3><div class="row"><div class="bar"><i style="width:${Math.round(100 * dom.length / P.length)}%"></i></div><div class="pc">${dom.length}/${P.length}</div></div>
@@ -76,7 +76,7 @@ function home() {
     <button class="big" id="go">▶ Ronda de ${ROUND} preguntas<small>Unos 10–15 minutos · empiezo por lo que más te cuesta</small></button>
     <div class="rules"><h3>🔑 Las 4 reglas para contestar bien</h3><ol>
       <li>🔎 <b>Lee bien la pregunta</b> y cuenta cuántas cosas te pide.</li>
-      <li>🗣️ <b>Empieza contestando</b> con las palabras de la pregunta: «Los protozoos se clasifican…».</li>
+      <li>🗣️ <b>Empieza contestando</b> con las palabras de la pregunta: «${esc(C.ejemplo || (P[0] && P[0].empieza) || '')}…».</li>
       <li>🔑 Usa las <b>palabras del tema</b> y pon <b>ejemplos</b>.</li>
       <li>👀 <b>Relee</b> antes de entregar: ¿has contestado todo lo que pedía?</li></ol></div>
     <h3 style="margin:4px 0 0">📋 Todas las preguntas</h3>
@@ -258,7 +258,7 @@ async function corregirIA(q, txt, intento) {
     const r = await fetch('/api/corregir', {
       method: 'POST', signal: ctl.signal,
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-      body: JSON.stringify({ app: C.app, qid: q.id, materia: C.materia, curso: C.curso, pregunta: strip(q.q), ideas: q.ideas.map(i => i.t), modelo: strip(q.modelo), respuesta: txt, intento })
+      body: JSON.stringify({ app: C.app, qid: q.id, materia: C.materia, curso: C.curso, pregunta: strip(q.q), ideas: q.ideas.map(i => i.t), modelo: strip(q.modelo), respuesta: txt, intento, idioma: C.idioma || 'es' })
     });
     const d = await r.json().catch(() => ({}));
     if (r.status === 429) return { limit: d.error || 'Espera un poco antes de corregir otra vez.' };

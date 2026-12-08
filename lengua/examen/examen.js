@@ -210,7 +210,7 @@ function start(id) {
     return `<div class="it"><div class="lb">${q.html ? q.label : esc(q.label)}</div><div class="ops ${q.long ? 'long' : ''}" data-k="${esc(q.key)}">${q.opts.map(o => `<button data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
   };
   $('#exam').innerHTML = `<div class="top"><button class="back" id="qb">←</button><h2>Examen ${id === 'S' ? 'sorpresa' : id}</h2><span class="prog" id="prog"></span></div>
-    <div class="pad">${CUR.E.map((s, i) => `<section class="sec"><h3><span>${i + 1}.</span> ${esc(s.t)}${s.id === 's2' ? ` de «${esc(s.items[0].h)}»` : ''} <em>${fmt(s.pts)} ${s.pts === 1 ? 'punto' : 'puntos'}</em></h3><p class="hint">${esc(s.h)}</p>${s.items.map(qHtml).join('')}</section>`).join('')}
+    <div class="pad">${CUR.E.map((s, i) => `<section class="sec"><h3><span>${i + 1}.</span> ${esc(s.t)}${s.items[0] && s.items[0].type === 'multi' ? ` de «${esc(s.items[0].h)}»` : ''} <em>${fmt(s.pts)} ${s.pts === 1 ? 'punto' : 'puntos'}</em></h3><p class="hint">${esc(s.h)}</p>${s.items.map(qHtml).join('')}</section>`).join('')}
     <button class="big" id="send">📤 Entregar el examen</button></div>`;
   const total = CUR.E.reduce((t, s) => t + s.items.length, 0);
   const prog = () => { const done = CUR.E.reduce((t, s) => t + s.items.filter(q => { const a = CUR.A[q.key]; return q.type === 'multi' ? a && a.length : a && String(a).trim() }).length, 0); $('#prog').textContent = `${done}/${total}` };

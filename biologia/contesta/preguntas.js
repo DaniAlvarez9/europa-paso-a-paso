@@ -13,6 +13,7 @@ window.CONTESTA = {
   mascota: { nombre: 'Micro', svg: mood => MIC(mood) },
   bloques: { b1: 'Mapa del tema', b2: 'Bacterias', b3: 'Protozoos', b4: 'Algas', b5: 'Hongos' },
   repasar: b => `../tema-2/#bloque=${b}`,
+  dudas: q => '../dudas/?q=' + encodeURIComponent('No entiendo bien esta pregunta: «' + q.q.replace(/<[^>]+>/g, '') + '». ¿Me lo explicas?'),
   preguntas: [
     {
       id: 'proto-mov', b: 'b3', tipo: 'clasifica', w: 3,
