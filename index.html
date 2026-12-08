@@ -93,12 +93,14 @@ const MERGE=(a,b)=>{if(a==null)return b;if(b==null)return a;if(typeof a==='numbe
 const read=k=>{let l=null;try{l=JSON.parse(localStorage.getItem(k)||'null')}catch(e){}const r=REMOTE[k];if(!r)return l;if(!l)return r;const out={...l};for(const f of ['best','stars'])out[f]={...(r[f]||{}),...(l[f]||{})};out.bonus=MERGE(l.bonus,r.bonus);return out};
 function europaStars(){const S=read('laura-europa-v1');if(!S)return 0;let n=0;
   for(let b=0;b<5;b++)for(const m of['find','cap'])if((S.best&&S.best[b+'-'+m]||0)>=.75)n++;return n}
+function lexStars(){const S=read('laura-len-exam-v1');if(!S||!S.best)return 0;return ['A','B','C'].filter(x=>(S.best[x]||0)>=7).length}
 function bioStars(key,total){const S=read(key);if(!S||!S.stars)return 0;return Object.values(S.stars).filter(Boolean).length}
 
 const MATERIAS=[
  {id:'lengua',name:'Lengua',c:'var(--len)',bg:'#fde4ec',icon:'len',sub:'Lengua y Literatura · 1º ESO',nuevo:true,
   temas:[{n:'💬',name:'Pregúntale a Lexi',desc:'✨ ¡Nuevo! ¿Tienes una duda del tema 3? Pregúntamela y te la explico. También te hago preguntas de examen',href:'lengua/dudas/',stars:()=>0,total:0,note:()=>'Tu tutor para las dudas, cuando quieras'},
          {n:'✍️',name:'Contesta como en el examen',desc:'✨ ¡Nuevo! Preguntas de teoría para explicar con tus palabras: escribes y Lexi te lo corrige como la profe',href:'lengua/contesta/',stars:()=>bioStars('laura-len-des-v1'),total:17},
+         {n:'📝',name:'Mini examen de Lengua',desc:'✨ ¡Nuevo! Exámenes como tu ficha de repaso, con nota sobre 10 y cada fallo explicado',href:'lengua/examen/',stars:()=>lexStars(),total:3},
          {n:'3',name:'La lengua y los hablantes (III)',desc:'Texto y conectores, el nombre, figuras literarias, mayúsculas y lenguas de España · con sala de juegos 🕹️',href:'lengua/tema-3/',stars:()=>bioStars('laura-len-t3-v1'),total:6}]},
  {id:'geografia',name:'Geografía',c:'var(--geo)',bg:'#e4eefc',icon:'geo',sub:'Mapas, países y capitales',
   temas:[{n:'🌍',name:'Europa: países y capitales',desc:'36 países en 5 bloques',href:'geografia/europa/',stars:europaStars,total:10}]},
@@ -173,7 +175,7 @@ addEventListener('hashchange',route);addEventListener('pageshow',route);route();
 (async()=>{const me=await Cuenta.gate();if(!me)return;
   document.getElementById('hello').textContent=`¡Hola, ${me.name||me.user}! 👋`;
   const w=document.getElementById('who');w.style.display='inline';w.textContent=`¿No eres ${me.name||me.user}? Cambiar de usuario`;w.onclick=()=>Cuenta.logout();
-  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx,bq,bd,ld]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam'),Cuenta.remote('bio-esq'),Cuenta.remote('bio-des'),Cuenta.remote('len-des')]);if(ld)REMOTE['laura-len-des-v1']=ld;if(bd)REMOTE['laura-bio-des-v1']=bd;if(bx)REMOTE['laura-bio-exam-v1']=bx;if(bq)REMOTE['laura-bio-esq-v1']=bq;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
+  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx,bq,bd,ld,lx]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam'),Cuenta.remote('bio-esq'),Cuenta.remote('bio-des'),Cuenta.remote('len-des'),Cuenta.remote('len-exam')]);if(lx)REMOTE['laura-len-exam-v1']=lx;if(ld)REMOTE['laura-len-des-v1']=ld;if(bd)REMOTE['laura-bio-des-v1']=bd;if(bx)REMOTE['laura-bio-exam-v1']=bx;if(bq)REMOTE['laura-bio-esq-v1']=bq;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
 </script>
 </body>
 </html>
