@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Pregúntale a Tabli · Historia · Estudia con Laura</title>
+<meta name="theme-color" content="#8a4a1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/dudas.css">
+<!-- «Pregúntale a Tabli» (8-12-2026): tutor de dudas de Historia T2. Motor común en shared/dudas.js; temario en el servidor (api, DUDAS['his-dudas']). -->
+</head>
+<body>
+<script src="/shared/cuenta.js"></script>
+<script src="../contesta/preguntas.js"></script>
+<script>
+window.DUDAS = {
+  app: 'his-dudas', nombre: 'Tabli', materia: 'Historia', mascota: m => TABLI(m),
+  color: '#b5652b', dark: '#8a4a1c', soft: '#f8e8d8',
+  examen: new Date(2026, 11, 14), volver: { href: '../../#historia', txt: '← Historia' },
+  saludo: '<p><b>¡Hola, Laura!</b> Soy Tabli, una tablilla de barro de Mesopotamia 🏺</p><p>Pregúntame lo que no entiendas del tema 2, del Neolítico a Mesopotamia, y te lo explico con lo que tienes en tu cuaderno. También te puedo hacer <b>preguntas como en el examen</b>, de una en una.</p>',
+  sugerencias: ['¿Por qué aparecen las ciudades? Explícamelo fácil', 'Explícame la pirámide social de Mesopotamia', '¿Qué hizo cada pueblo de Mesopotamia?', 'No entiendo los años antes de Cristo', '¿Cómo se comenta un texto?', 'Hazme preguntas de examen, de una en una']
+};
+</script>
+<script src="/shared/dudas.js"></script>
+</body>
+</html>
