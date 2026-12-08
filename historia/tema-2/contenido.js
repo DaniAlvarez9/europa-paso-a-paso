@@ -1,5 +1,5 @@
 /* Historia 1º ESO · Tema 2 · Del Neolítico a Mesopotamia.
-   Fuente: cuaderno de Laura (págs. 11–16 y 23–27; fotos en LAURA/Historia - Tema 2) y la lista del examen del 9 de diciembre:
+   Fuente: cuaderno de Laura (págs. 11–16 y 23–27; fotos en LAURA/Historia - Tema 2) y la lista del examen (previsto el 9 de diciembre y aplazado al lunes 14):
    1 mapa físico de África · 2 comentario de texto · 3 línea del tiempo · 4 por qué aparecen las ciudades ·
    5 quiénes habitaron Mesopotamia · 6 pirámide social · 7 comentario de mapa.
    El mapa físico de África y el comentario de texto no están en el cuaderno: se trabajan con el contenido habitual de 1º ESO
@@ -515,7 +515,7 @@ function homeExtra(S) {
   const built = builtOf(S), n = built.length, next = G.SCENE_PARTS.find(p => !built.includes(p[0]));
   S.civv = S.civv || {}; const fresh = built.find(k => !S.civv[k]);
   const reyes = S.reyes || {}, nk = Object.keys(G.KINGS).filter(k => reyes[k]).length;
-  const days = Math.ceil((new Date(2026, 11, 9) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  const days = Math.ceil((new Date(2026, 11, 14) - new Date().setHours(0, 0, 0, 0)) / 864e5);
   const BL = window.TEMA.blocks, NB = BL.length, has = id => !!(S.stars || {})[id];
   const open = i => S.unlockAll || i === 0 || (i === NB ? BL.every(b => has(b.id)) : has(BL[i - 1].id) || ((S.done || {})[BL[i - 1].id] || 0) >= 8);
   const items = BL.concat([{ id: 'final', name: 'Desafío del tema', ico: '🏁' }]);
@@ -524,7 +524,7 @@ function homeExtra(S) {
   const cur = allDone ? null : items[ci], started = cur && (S.seen || {})[cur.id + '-0'];
   const cta = allDone ? `<button class="cta done" data-i="final"><span class="ci">🏆</span><span class="ct"><small>¡Tema completado!</small><b>Repasa con la Zona Bonus o el Simulacro</b></span><span class="cgo">▶</span></button>`
     : `<button class="cta" data-i="${ci}"><span class="ci">${cur.ico}</span><span class="ct"><small>${started ? 'Continúa por aquí' : (ci === 0 ? 'Empieza por aquí' : 'Siguiente paso')}</small><b>${ci < NB ? (ci + 1) + '. ' : ''}${cur.name}</b></span><span class="cgo">▶</span></button>`;
-  return `${days > 0 && days <= 14 ? `<div class="exam">📅 Examen de Historia: <b>${days === 1 ? '¡mañana!' : `dentro de ${days} días`}</b> (9 de diciembre)${left ? `<br><small>Plan: ${perDay <= 1 ? '<b>1 bloque al día</b>' : `<b>${perDay} bloques al día</b>`} y llegas con todo preparado.</small>` : '<br><small>¡Lo tienes todo! Repasa un poco cada día.</small>'}</div>` : ''}
+  return `${days > 0 && days <= 14 ? `<div class="exam">📅 Examen de Historia: <b>${days === 1 ? '¡mañana!' : `dentro de ${days} días`}</b> (lunes 14 de diciembre)${left ? `<br><small>Plan: ${perDay <= 1 ? '<b>1 bloque al día</b>' : `<b>${perDay} bloques al día</b>`} y llegas con todo preparado.</small>` : '<br><small>¡Lo tienes todo! Repasa un poco cada día.</small>'}</div>` : ''}
   ${cta}<button class="howto" id="howto">❓ ¿Cómo funciona?</button>
   <div class="civ"><div class="civh"><span>🏛️ Tu civilización</span><b>${G.sceneTitle(n)}</b></div><div class="scw">${G.scene(built, { fresh })}</div>
     <div class="civn">${next ? `Consigue la ⭐ de <b>${NAMES[next[0]]}</b> y construirás ${next[1]}.` : '¡Has construido un imperio legendario! 🏆'}</div>
@@ -715,7 +715,7 @@ window.TEMA = {
           check: ['Una lista de leyes es un texto…', ['jurídico', 'literario', 'científico'], 'Leyes = jurídico.', 'Mira la primera tarjeta.'] },
         { t: 'Un ejemplo resuelto 🔎', html: `${perg(TXT[0])}<div class="model"><b>Tipo:</b> jurídico (leyes). <b>Autor:</b> Hammurabi, rey de Babilonia, hacia el 1750 a. C.<br><b>Idea principal:</b> los daños se castigan con un daño igual («ojo por ojo»), pero no igual para todos: si la víctima es un esclavo, el castigo es menor.<br><b>Relación con el tema:</b> es el primer código de leyes, de los babilonios, y muestra la pirámide social: los esclavos no tenían los mismos derechos.<br><b>Conclusión:</b> las leyes escritas servían para ordenar la sociedad, pero no todas las personas valían lo mismo.</div>` }
       ] },
-    { id: 'h10', name: 'Simulacro del examen', desc: 'Las 7 partes del examen del 9 de diciembre, en orden', ico: '📝', c: '--c4', gen: gen10, retoN: 7,
+    { id: 'h10', name: 'Simulacro del examen', desc: 'Las 7 partes del examen, en orden', ico: '📝', c: '--c4', gen: gen10, retoN: 7,
       hello: '¡Ensayo general! Aquí tienes el examen con sus 7 partes, en el mismo orden. Si lo superas, ¡estás lista! 💪',
       slides: [
         { t: 'Así será tu examen 📝', html: `<ol class="steps4">${PARTS.map(p => `<li>${p[0]}</li>`).join('')}</ol><p>En el Reto te tocan las <b>7 partes</b>, una detrás de otra. Necesitas 6 bien para la estrella.</p>` },

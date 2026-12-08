@@ -553,7 +553,7 @@ padInit();
 function refreshFoot(me) { $('#unlockAll').textContent = S.unlockAll ? 'Volver a cerrar los bloques' : 'Abrir todos los bloques'; $('#home .foot').style.display = (!me || me.tutor) ? '' : 'none' }
 renderHome(); refreshFoot(null);
 (async () => { const me = await Cuenta.gate(); if (me) { S = Object.assign({ stars: {}, best: {}, seen: {}, lvl: {}, unlockAll: false, done: {} }, await Cuenta.load(TM.app, S)); try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) { } } refreshFoot(me); renderHome(); deepLink() })();
-function deepLink() { const h = decodeURIComponent(location.hash || ''); if (!BOSSES || !h.startsWith('#bonus')) return; try { history.replaceState(null, '', location.pathname) } catch (e) { } const id = h.split('=')[1], b = BOSSES.find(x => x.id === id); openBonus(); if (b) fightBoss(b) }
+function deepLink() { const h = decodeURIComponent(location.hash || ''); if (h.startsWith('#bloque=')) { try { history.replaceState(null, '', location.pathname) } catch (e) { } const i = BL.findIndex(b => b.id === h.slice(8)); if (i >= 0) openBlock(i, 'learn'); return } if (!BOSSES || !h.startsWith('#bonus')) return; try { history.replaceState(null, '', location.pathname) } catch (e) { } const id = h.split('=')[1], b = BOSSES.find(x => x.id === id); openBonus(); if (b) fightBoss(b) }
 
 window.__test = { get S() { return S }, BL, runExercise, setMode, openBlock, openBonus, fightBoss, BOSSES, get CUR() { return CUR } };
 }

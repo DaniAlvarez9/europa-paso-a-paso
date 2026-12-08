@@ -97,7 +97,8 @@ function bioStars(key,total){const S=read(key);if(!S||!S.stars)return 0;return O
 
 const MATERIAS=[
  {id:'lengua',name:'Lengua',c:'var(--len)',bg:'#fde4ec',icon:'len',sub:'Lengua y Literatura · 1º ESO',nuevo:true,
-  temas:[{n:'3',name:'La lengua y los hablantes (III)',desc:'Texto y conectores, el nombre, figuras literarias, mayúsculas y lenguas de España · con sala de juegos 🕹️',href:'lengua/tema-3/',stars:()=>bioStars('laura-len-t3-v1'),total:6}]},
+  temas:[{n:'✍️',name:'Contesta como en el examen',desc:'✨ ¡Nuevo! Preguntas de teoría para explicar con tus palabras: escribes y Lexi te lo corrige como la profe',href:'lengua/contesta/',stars:()=>bioStars('laura-len-des-v1'),total:17},
+         {n:'3',name:'La lengua y los hablantes (III)',desc:'Texto y conectores, el nombre, figuras literarias, mayúsculas y lenguas de España · con sala de juegos 🕹️',href:'lengua/tema-3/',stars:()=>bioStars('laura-len-t3-v1'),total:6}]},
  {id:'geografia',name:'Geografía',c:'var(--geo)',bg:'#e4eefc',icon:'geo',sub:'Mapas, países y capitales',
   temas:[{n:'🌍',name:'Europa: países y capitales',desc:'36 países en 5 bloques',href:'geografia/europa/',stars:europaStars,total:10}]},
  {id:'biologia',name:'Biología',c:'var(--bio)',bg:'#dff4f1',icon:'bio',sub:'Biología y Geología · 1º ESO',nuevo:true,
@@ -112,7 +113,7 @@ const MATERIAS=[
          {n:'🧠',name:'Cálculo mental y divisiones',desc:'Gimnasio de 10 minutos: tablas, cálculo de cabeza y divisiones de dos cifras',href:'matematicas/calculo/',stars:()=>bioStars('laura-mat-calc-v1'),total:7},
          {n:'📝',name:'Mini examen',desc:'Exámenes de prueba con nota sobre 10: todo lo que te puede entrar',href:'matematicas/examen/',stars:()=>bioStars('laura-mat-exam-v1'),total:3}]},
  {id:'historia',name:'Historia',c:'var(--his)',bg:'#f8e8d8',icon:'his',sub:'Geografía e Historia · 1º ESO',nuevo:true,
-  temas:[{n:'🏺',name:'Del Neolítico a Mesopotamia',desc:'Tema 2 · examen el 9 de diciembre: Neolítico, ciudades, Mesopotamia, pirámide social, línea del tiempo, África física y simulacro',href:'historia/tema-2/',stars:()=>bioStars('laura-his-t2-v1'),total:11}]},
+  temas:[{n:'🏺',name:'Del Neolítico a Mesopotamia',desc:'Tema 2 · examen el lunes 14 de diciembre: Neolítico, ciudades, Mesopotamia, pirámide social, línea del tiempo, África física y simulacro',href:'historia/tema-2/',stars:()=>bioStars('laura-his-t2-v1'),total:11}]},
  {id:'musica',name:'Música',c:'var(--mus)',bg:'#efe8fb',icon:'mus',sub:'Music · 1º ESO (in English)',
   temas:[{n:'🔊',name:'Sound',desc:'Sonido, ondas, el oído, cualidades, figuras y dictados · en inglés con ayuda en español',href:'musica/sonido/',stars:()=>bioStars('laura-mus-son-v1'),total:7}]}
 ];
@@ -171,7 +172,7 @@ addEventListener('hashchange',route);addEventListener('pageshow',route);route();
 (async()=>{const me=await Cuenta.gate();if(!me)return;
   document.getElementById('hello').textContent=`¡Hola, ${me.name||me.user}! 👋`;
   const w=document.getElementById('who');w.style.display='inline';w.textContent=`¿No eres ${me.name||me.user}? Cambiar de usuario`;w.onclick=()=>Cuenta.logout();
-  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx,bq,bd]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam'),Cuenta.remote('bio-esq'),Cuenta.remote('bio-des')]);if(bd)REMOTE['laura-bio-des-v1']=bd;if(bx)REMOTE['laura-bio-exam-v1']=bx;if(bq)REMOTE['laura-bio-esq-v1']=bq;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
+  const [e,b,mn,mp,md,mc,ms,lt,ht,mx,bx,bq,bd,ld]=await Promise.all([Cuenta.remote('europa'),Cuenta.remote('bio-t2'),Cuenta.remote('mat-nat'),Cuenta.remote('mat-pot'),Cuenta.remote('mat-div'),Cuenta.remote('mat-calc'),Cuenta.remote('mus-son'),Cuenta.remote('len-t3'),Cuenta.remote('his-t2'),Cuenta.remote('mat-exam'),Cuenta.remote('bio-exam'),Cuenta.remote('bio-esq'),Cuenta.remote('bio-des'),Cuenta.remote('len-des')]);if(ld)REMOTE['laura-len-des-v1']=ld;if(bd)REMOTE['laura-bio-des-v1']=bd;if(bx)REMOTE['laura-bio-exam-v1']=bx;if(bq)REMOTE['laura-bio-esq-v1']=bq;if(ht)REMOTE['laura-his-t2-v1']=ht;if(mx)REMOTE['laura-mat-exam-v1']=mx;if(lt)REMOTE['laura-len-t3-v1']=lt;if(ms)REMOTE['laura-mus-son-v1']=ms;if(mc)REMOTE['laura-mat-calc-v1']=mc;if(e)REMOTE['laura-europa-v1']=e;if(b)REMOTE['laura-bio-t2-v1']=b;if(mn)REMOTE['laura-mat-nat-v1']=mn;if(mp)REMOTE['laura-mat-pot-v1']=mp;if(md)REMOTE['laura-mat-div-v1']=md;route()})();
 </script>
 </body>
 </html>

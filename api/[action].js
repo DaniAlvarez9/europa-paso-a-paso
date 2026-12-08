@@ -4,7 +4,7 @@ const crypto = require('crypto');
 
 const URL_ = process.env.KV_REST_API_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN;
-const APPS = ['europa', 'bio-t2', 'mat-nat', 'mat-pot', 'mat-div', 'mat-calc', 'mat-exam', 'bio-exam', 'bio-esq', 'mus-son', 'len-t3', 'his-t2', 'bio-des'];
+const APPS = ['europa', 'bio-t2', 'mat-nat', 'mat-pot', 'mat-div', 'mat-calc', 'mat-exam', 'bio-exam', 'bio-esq', 'mus-son', 'len-t3', 'his-t2', 'bio-des', 'len-des'];
 const DAY = 86400;
 // Corrección con IA (Vercel AI Gateway, autenticación OIDC del propio despliegue)
 const AI_URL = 'https://ai-gateway.vercel.sh/v1/chat/completions';

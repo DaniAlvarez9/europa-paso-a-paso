@@ -112,7 +112,7 @@ const MATH={'mat-nat':{name:'Números naturales',blocks:[['n1','El orden de las 
  'his-t2':{name:'Historia · Del Neolítico a Mesopotamia',blocks:[['h1','El Neolítico',5],['h2','Mapa de la expansión',5],['h3','¿Por qué aparecen las ciudades?',5],['h4','Civilizaciones fluviales',4],['h5','Línea del tiempo',4],['h6','¿Quién habitó Mesopotamia?',7],['h7','La pirámide social',3],['h8','Mapa físico de África',6],['h9','Comentario de texto',3],['h10','Simulacro del examen',2]]}};
 const PFX=a=>a.startsWith('bio')?'Biología':a.startsWith('mus')?'Música':a.startsWith('len')?'Lengua':a.startsWith('his')?'Historia':'Mates';
 const MBLK={};Object.entries(MATH).forEach(([a,t])=>t.blocks.forEach(([id,name,n])=>MBLK[id]={a,name,n,tema:t.name}));
-const APPN={'bio-des':'Biología · Contesta','bio-t2':'Biología','europa':'Europa','mat-nat':'Mates · Naturales','mat-pot':'Mates · Potencias','mat-div':'Mates · Divisibilidad','mat-calc':'Mates · Cálculo','mat-exam':'Mates · Mini examen','bio-exam':'Biología · Mini examen','bio-esq':'Biología · Esquema','mus-son':'Música','len-t3':'Lengua','his-t2':'Historia'};
+const APPN={'bio-des':'Biología · Contesta','len-des':'Lengua · Contesta','bio-t2':'Biología','europa':'Europa','mat-nat':'Mates · Naturales','mat-pot':'Mates · Potencias','mat-div':'Mates · Divisibilidad','mat-calc':'Mates · Cálculo','mat-exam':'Mates · Mini examen','bio-exam':'Biología · Mini examen','bio-esq':'Biología · Esquema','mus-son':'Música','len-t3':'Lengua','his-t2':'Historia'};
 
 /* ---------- acceso ---------- */
 async function boot(){
@@ -155,7 +155,7 @@ function analyze(data){
   const untried=[];
   bio.forEach(x=>{if(!x.seen&&!x.modes.size)untried.push(`Biología · ${x.b.name}: no lo ha abierto`);else{if(x.seen<x.b.learn.length)untried.push(`Biología · ${x.b.name}: ha leído ${x.seen} de ${x.b.learn.length} tarjetas`);if(!x.rounds.some(r=>r.m==='sort'))untried.push(`Biología · ${x.b.name}: no ha jugado a Clasificar`);if(!x.rounds.some(r=>r.m==='exam'))untried.push(`Biología · ${x.b.name}: no ha hecho el Examen`);if(!x.pz)untried.push(`Biología · ${x.b.name}: no ha mirado las fotos de la pizarra`)}});
   if(!finals.length)untried.push('Biología · Desafío del tema: no lo ha intentado');
-  if(!(data.answers||[]).length&&!ev.some(e=>e.a==='bio-des'))untried.push('Biología · Contesta como en el examen: no lo ha probado');
+  if(!(data.answers||[]).length&&!ev.some(e=>e.a==='bio-des'))untried.push('Biología · Contesta como en el examen: no lo ha probado');if(!ev.some(e=>e.a==='len-des'))untried.push('Lengua · Contesta como en el examen: no lo ha probado');
   if(!ev.some(e=>e.k==='album'))untried.push('Biología · Álbum de cromos: no lo ha abierto');
   eu.forEach(x=>{if(!x.opened&&!x.find&&!x.cap)untried.push(`Europa · ${x.name}: no lo ha abierto`)});
   const mat={};Object.entries(MATH).forEach(([a,t])=>{const p=data.apps[a]?.progress||{},E=ev.filter(e=>e.a===a);
