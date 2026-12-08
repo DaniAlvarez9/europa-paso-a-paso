@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Pregúntale a Lexi · Lengua · Estudia con Laura</title>
+<meta name="theme-color" content="#a82f57">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<!-- «Pregúntale a Lexi» (encargo del 8-12-2026, víspera del examen de Lengua): un sitio donde Laura pregunta sus dudas
+     del tema 3 y un tutor con IA se las explica con lo que da su profesora (el temario va en el servidor, api/dudas).
+     También la puede examinar pregunta a pregunta. El tío ve las preguntas y respuestas en el panel (pestaña «💬 Dudas»). -->
+<style>
+:root{--c:#d1406e;--cd:#a82f57;--cs:#fde4ec;--ink:#1f2a37;--muted:#6b7280;--paper:#fbf7ef;--line:#e7e0d2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 0%,#fde4ec,transparent 45%),var(--paper);display:flex;flex-direction:column;min-height:100dvh}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(251,247,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top a{font-weight:800;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+.top h1{font-family:Fredoka,sans-serif;font-size:21px;margin:0;flex:1;line-height:1.1}
+.top h1 span{color:var(--c)}
+.top button{font:inherit;font-size:13px;font-weight:800;color:var(--muted);background:none;border:0;cursor:pointer;padding:6px}
+.count{display:inline-block;margin:10px 14px 0;padding:4px 10px;border-radius:999px;background:var(--cs);color:var(--cd);font-weight:800;font-size:13px}
+#log{flex:1;padding:12px 14px 6px;max-width:720px;width:100%;margin:0 auto}
+.msg{display:flex;gap:8px;margin:0 0 12px;align-items:flex-end;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.msg .av{width:40px;height:40px;flex:none}
+.msg .av svg{width:40px;height:40px}
+.msg .b{max-width:84%;padding:10px 13px;border-radius:18px;font-size:16px;line-height:1.45;background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 var(--line);overflow-wrap:anywhere}
+.msg.lx .b{border-bottom-left-radius:6px}
+.msg.me{justify-content:flex-end}
+.msg.me .b{background:var(--c);color:#fff;border-color:var(--cd);box-shadow:0 2px 0 var(--cd);border-bottom-right-radius:6px;white-space:pre-wrap}
+.msg .b ul{margin:6px 0;padding-left:20px}.msg .b li{margin:2px 0}
+.msg .b p{margin:0 0 6px}.msg .b p:last-child{margin:0}
+.msg .b b{color:var(--cd)}
+.msg.err .b{background:#fff4f4;border-color:#f3c1c3;color:#8a1c22}
+.typing i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin:0 2px;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-5px);opacity:.5}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px 48px}
+.chips button{font:inherit;font-size:14px;font-weight:800;color:var(--cd);background:var(--cs);border:1px solid #f3b6ca;border-radius:999px;padding:7px 12px;cursor:pointer;text-align:left}
+.chips button:active{transform:scale(.97)}
+.bar{position:sticky;bottom:0;background:rgba(251,247,239,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.bar textarea{flex:1;font:inherit;font-size:16px;resize:none;min-height:46px;max-height:150px;padding:11px 14px;border-radius:22px;border:2px solid var(--line);background:#fff;outline:none;line-height:1.35}
+.bar textarea:focus{border-color:var(--c)}
+.bar .send{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--c);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 3px 0 var(--cd)}
+.bar .send:disabled{opacity:.45;cursor:default}
+.note{max-width:720px;margin:6px auto 0;font-size:12px;color:var(--muted);text-align:center;line-height:1.3}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../#lengua">← Lengua</a><h1>Pregúntale a <span>Lexi</span> 💬</h1><button id="new" title="Empezar una conversación nueva">🔄 Nueva</button></div>
+<div><span class="count" id="count"></span></div>
+<div id="log" aria-live="polite"></div>
+<div class="bar"><div class="in"><textarea id="ta" rows="1" placeholder="Escribe tu duda…" autocapitalize="sentences" enterkeyhint="send"></textarea><button class="send" id="send" aria-label="Enviar">➤</button></div>
+  <p class="note">Lexi es una inteligencia artificial y puede equivocarse: si algo no te cuadra, míralo en tus apuntes. Tu tío ve tus preguntas para poder ayudarte.</p></div>
+<script src="/shared/cuenta.js"></script>
+<script src="../contesta/preguntas.js"></script>
+<script>
+(function () {
+'use strict';
+const APP = 'len-dudas', KEY = 'laura-len-dudas-v1', HIST = 'laura-len-dudas-chat';
+const EXAMEN = new Date(2026, 11, 9);
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const SUG = [
+  'Explícame las propiedades del texto fácil',
+  '¿Cómo distingo los tres tipos de conectores?',
+  '¿Por qué «perlas matutinas» es metáfora y no metonimia?',
+  'Explícame el árbol del sustantivo',
+  '¿Cómo se forma el femenino? Tengo lío',
+  'Hazme preguntas de examen, de una en una'
+];
+const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } } };
+let S = { n: 0, dias: {} };
+let H = []; try { H = JSON.parse(ls.get(HIST) || '[]') } catch (e) { H = [] }
+let busy = false;
+
+function md(t) {
+  const lines = esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>').split('\n');
+  let out = '', ul = false;
+  for (const raw of lines) {
+    const l = raw.trim();
+    const m = l.match(/^(?:[-•·]|\d+[.)])\s+(.*)/);
+    if (m) { if (!ul) { out += '<ul>'; ul = true } out += `<li>${m[1]}</li>`; continue }
+    if (ul) { out += '</ul>'; ul = false }
+    if (l) out += `<p>${l}</p>`;
+  }
+  if (ul) out += '</ul>';
+  return out;
+}
+function bubble(role, html, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (role === 'user' ? 'me' : 'lx') + (cls ? ' ' + cls : '');
+  d.innerHTML = role === 'user' ? `<div class="b">${html}</div>` : `<div class="av">${LEXI(cls === 'err' ? 'oops' : 'happy')}</div><div class="b">${html}</div>`;
+  $('#log').appendChild(d);
+  return d;
+}
+function scrollEnd() { requestAnimationFrame(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })) }
+function render() {
+  $('#log').innerHTML = '';
+  bubble('assistant', `<p><b>¡Hola, Laura!</b> Soy Lexi 📚</p><p>Pregúntame lo que no entiendas del tema 3 y te lo explico con lo que da tu profe. También te puedo hacer <b>preguntas como en el examen</b>, de una en una.</p>`);
+  H.forEach(m => bubble(m.role, m.role === 'user' ? esc(m.content) : md(m.content)));
+  if (!H.length) {
+    const c = document.createElement('div'); c.className = 'chips';
+    c.innerHTML = SUG.map(s => `<button>${esc(s)}</button>`).join('');
+    c.querySelectorAll('button').forEach(b => b.onclick = () => ask(b.textContent));
+    $('#log').appendChild(c);
+  }
+  scrollEnd();
+}
+function countdown() {
+  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const d = Math.round((EXAMEN - d0) / 864e5);
+  $('#count').textContent = d < 0 ? '' : d === 0 ? '📅 Examen hoy: ¡a por ello!' : d === 1 ? '📅 Examen mañana' : `📅 Examen en ${d} días`;
+  if (d < 0) $('#count').style.display = 'none';
+}
+async function ask(text) {
+  text = String(text || '').trim();
+  if (!text || busy) return;
+  busy = true; $('#send').disabled = true;
+  const chips = $('#log .chips'); if (chips) chips.remove();
+  H.push({ role: 'user', content: text.slice(0, 1500) }); save();
+  bubble('user', esc(text));
+  $('#ta').value = ''; grow();
+  const w = bubble('assistant', '<span class="typing"><i></i><i></i><i></i></span>');
+  scrollEnd();
+  let res = null;
+  try {
+    const t = ls.get('estudia:token');
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 45000);
+    const r = await fetch('/api/dudas', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (t || '') }, body: JSON.stringify({ app: APP, mensajes: H.slice(-12) }) });
+    clearTimeout(tm);
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 429) res = { err: d.error || 'Espera un poco antes de preguntar otra vez.' };
+    else if (r.status === 401) res = { err: 'Tienes que entrar con tu usuario para preguntarme. Recarga la página.' };
+    else if (d.ok && d.texto) res = { txt: d.texto };
+    else res = { err: d.error || 'Ahora mismo no puedo contestar. Prueba otra vez en un momento.' };
+  } catch (e) { res = { err: 'No me llega tu pregunta: revisa la conexión y prueba otra vez.' } }
+  w.remove();
+  if (res.txt) {
+    H.push({ role: 'assistant', content: res.txt }); H = H.slice(-30);
+    bubble('assistant', md(res.txt));
+    S.n = (S.n || 0) + 1; const dk = new Date().toISOString().slice(0, 10); S.dias[dk] = (S.dias[dk] || 0) + 1;
+    if (window.Cuenta) { Cuenta.save(APP, S); Cuenta.ev('duda', { l: text.slice(0, 90) }) }
+  } else {
+    H.pop(); // la pregunta no contestada no se guarda, para poder repetirla
+    bubble('assistant', esc(res.err), 'err');
+    $('#ta').value = text; grow();
+  }
+  save(); busy = false; $('#send').disabled = false; scrollEnd();
+}
+function save() { ls.set(HIST, JSON.stringify(H.slice(-30))); ls.set(KEY, JSON.stringify(S)) }
+function grow() { const ta = $('#ta'); ta.style.height = 'auto'; ta.style.height = Math.min(150, ta.scrollHeight + 2) + 'px' }
+
+$('#ta').addEventListener('input', grow);
+$('#ta').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !('ontouchstart' in window)) { e.preventDefault(); ask($('#ta').value) } });
+$('#send').onclick = () => ask($('#ta').value);
+$('#new').onclick = () => { if (busy) return; if (H.length && !confirm('¿Empezar una conversación nueva? Esta se borrará de la pantalla.')) return; H = []; save(); if (window.Cuenta) Cuenta.ev('duda-nueva'); render() };
+
+(async () => {
+  countdown();
+  if (window.Cuenta) {
+    try {
+      const me = await Cuenta.gate();
+      try { S = Object.assign({ n: 0, dias: {} }, JSON.parse(ls.get(KEY) || '{}'), await Cuenta.load(APP, S)) } catch (e) { }
+      const owner = ls.get('laura-len-dudas-owner');
+      if (me && owner && owner !== me.user) H = [];
+      if (me) ls.set('laura-len-dudas-owner', me.user);
+    } catch (e) { }
+  }
+  render();
+  const q = new URLSearchParams(location.search).get('q');
+  if (q) { $('#ta').value = q.slice(0, 600); grow(); try { history.replaceState(null, '', location.pathname) } catch (e) { } $('#ta').focus() }
+})();
+})();
+</script>
+</body>
+</html>

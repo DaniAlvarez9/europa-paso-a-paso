@@ -207,7 +207,7 @@ function feedback(q, st) {
     ${r.redaccion ? `<div class="tip">✍️ <b>Cómo lo has escrito:</b> ${esc(r.redaccion)}</div>` : ''}
     ${r.faltas && r.faltas.length ? `<div class="faltas">🔤 <b>Ojo con la ortografía:</b><br>${r.faltas.map(f => `<span><s>${esc(f.mal)}</s> → <b>${esc(f.bien)}</b></span>`).join('')}</div>` : ''}
     ${full ? `<div class="model"><h4>📘 Así la escribiría yo</h4>${q.modelo}</div>` : ''}
-    <div class="acts">${acts}${C.repasar ? `<a class="repaso" href="${C.repasar(q.b)}">📖 Repasar «${esc((C.bloques || {})[q.b] || '')}» en el tema</a>` : ''}</div>
+    <div class="acts">${acts}${C.repasar ? `<a class="repaso" href="${C.repasar(q.b)}">📖 Repasar «${esc((C.bloques || {})[q.b] || '')}» en el tema</a>` : ''}${C.dudas ? `<a class="repaso" href="${C.dudas(q)}">💬 ¿No lo entiendes? Pregúntale a ${esc((C.mascota && C.mascota.nombre) || 'tu tutor')}</a>` : ''}</div>
   </div>`;
   if (n >= 9) confetti();
   const ta = $('#ta');

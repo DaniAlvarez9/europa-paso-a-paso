@@ -97,7 +97,8 @@ function bioStars(key,total){const S=read(key);if(!S||!S.stars)return 0;return O
 
 const MATERIAS=[
  {id:'lengua',name:'Lengua',c:'var(--len)',bg:'#fde4ec',icon:'len',sub:'Lengua y Literatura · 1º ESO',nuevo:true,
-  temas:[{n:'✍️',name:'Contesta como en el examen',desc:'✨ ¡Nuevo! Preguntas de teoría para explicar con tus palabras: escribes y Lexi te lo corrige como la profe',href:'lengua/contesta/',stars:()=>bioStars('laura-len-des-v1'),total:17},
+  temas:[{n:'💬',name:'Pregúntale a Lexi',desc:'✨ ¡Nuevo! ¿Tienes una duda del tema 3? Pregúntamela y te la explico. También te hago preguntas de examen',href:'lengua/dudas/',stars:()=>0,total:0,note:()=>'Tu tutor para las dudas, cuando quieras'},
+         {n:'✍️',name:'Contesta como en el examen',desc:'✨ ¡Nuevo! Preguntas de teoría para explicar con tus palabras: escribes y Lexi te lo corrige como la profe',href:'lengua/contesta/',stars:()=>bioStars('laura-len-des-v1'),total:17},
          {n:'3',name:'La lengua y los hablantes (III)',desc:'Texto y conectores, el nombre, figuras literarias, mayúsculas y lenguas de España · con sala de juegos 🕹️',href:'lengua/tema-3/',stars:()=>bioStars('laura-len-t3-v1'),total:6}]},
  {id:'geografia',name:'Geografía',c:'var(--geo)',bg:'#e4eefc',icon:'geo',sub:'Mapas, países y capitales',
   temas:[{n:'🌍',name:'Europa: países y capitales',desc:'36 países en 5 bloques',href:'geografia/europa/',stars:europaStars,total:10}]},
@@ -142,7 +143,7 @@ function renderMision(){const el=document.getElementById('mision');if(!window.Bo
   const ch=document.getElementById('mchest');
   if(done&&!opened)ch.onclick=()=>{try{localStorage.setItem(ok,'1')}catch(e){}Bonus.SND.chest();Bonus.confetti();if(window.Cuenta)Cuenta.ev('mision',{n:D.todayN,streak:D.streak});renderMision()};
 }
-function bar(t){const s=t.stars(),p=Math.round(100*s/t.total);return `<div class="bar"><i style="width:${p}%"></i></div><p>⭐ ${s} de ${t.total} estrellas</p>`}
+function bar(t){if(!t.total)return t.note?`<p>💬 ${t.note()}</p>`:'';const s=t.stars(),p=Math.round(100*s/t.total);return `<div class="bar"><i style="width:${p}%"></i></div><p>⭐ ${s} de ${t.total} estrellas</p>`}
 
 function renderHome(){
   document.getElementById('materias').innerHTML=MATERIAS.map(m=>{

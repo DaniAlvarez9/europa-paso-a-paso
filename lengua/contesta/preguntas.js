@@ -33,6 +33,7 @@ window.CONTESTA = {
   mascota: { nombre: 'Lexi', svg: mood => LEXI(mood) },
   bloques: { b1: 'El texto', b2: 'El nombre', b3: 'Figuras literarias', b4: 'Mayúsculas', b5: 'Lenguas y adjetivo' },
   repasar: b => `../tema-3/#bloque=l${b.slice(1)}`,
+  dudas: q => '../dudas/?q=' + encodeURIComponent('No entiendo bien esta pregunta: «' + q.q.replace(/<[^>]+>/g, '') + '». ¿Me lo explicas?'),
   preguntas: [
     /* ---------------- Bloque 1 · El texto ---------------- */
     {
