@@ -185,7 +185,7 @@ function home() {
     ${d >= 0 ? `<div class="count">📅 Examen ${d === 0 ? '<b>hoy</b>: ¡a por ello!' : d === 1 ? '<b>mañana</b>' : `en <b>${d} días</b>`}</div>` : ''}
     <div class="guide">${lexi('wow')}<div class="bubble"><b>¡Como el examen de verdad!</b> 10 ejercicios como los de tu ficha de repaso, con su puntuación. No sabrás si aciertas hasta que lo entregues… y luego te explico cada fallo.</div></div>
     <div class="card"><h3>🌡️ Termómetro del examen</h3><div class="row"><div class="bar"><i style="width:${Math.round(term * 10)}%;background:${notaColor(term)}"></i></div><b>${fmt(term)}</b></div><p class="mut">Media de tus mejores notas en los exámenes A, B y C.</p></div>
-    ${card('A', 'Examen A', '10 ejercicios · unos 15 minutos')}${card('B', 'Examen B', 'Otras preguntas, mismo formato')}${card('C', 'Examen C', 'Otras preguntas, mismo formato')}${card('S', 'Examen sorpresa', 'Cambia cada vez y repite lo que has fallado')}
+    ${card('A', 'Examen A', '10 ejercicios · unos 20 minutos')}${card('B', 'Examen B', 'Otras preguntas, mismo formato')}${card('C', 'Examen C', 'Otras preguntas, mismo formato')}${card('S', 'Examen sorpresa', 'Cambia cada vez y repite lo que has fallado')}
     <a class="lexi-link" href="../dudas/">💬 ¿Tienes una duda? Pregúntale a Lexi</a>
   </div>`;
   $$('.exb').forEach(b => b.onclick = () => start(b.dataset.x));
