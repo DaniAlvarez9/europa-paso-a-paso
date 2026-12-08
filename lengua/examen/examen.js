@@ -32,16 +32,20 @@ function pickW(pool, n, keyOf) {
 }
 
 /* ---------- bancos (de lengua/tema-3 y de la ficha de repaso) ---------- */
+/* hiperónimos aceptados: el del tema y otros más generales que también son correctos */
 const HYPV = {
-  'pájaro': ['pájaro', 'ave'], 'animal': ['animal', 'mamífero'], 'instrumento': ['instrumento', 'instrumento musical'], 'pez': ['pez', 'pescado'],
-  'cítrico': ['cítrico'], 'sentimiento': ['sentimiento', 'emoción'], 'asignatura': ['asignatura', 'materia'], 'vehículo': ['vehículo', 'medio de transporte'],
-  'religión': ['religión'], 'país': ['país'], 'mar': ['mar'], 'insecto': ['insecto'], 'bebida': ['bebida']
+  'pájaro': ['pájaro', 'ave', 'animal'], 'animal': ['animal', 'mamífero'], 'instrumento': ['instrumento', 'instrumento musical'], 'pez': ['pez', 'pescado', 'animal'],
+  'felino': ['felino', 'animal', 'mamífero'], 'cítrico': ['cítrico', 'fruta'], 'sentimiento': ['sentimiento', 'emoción'], 'asignatura': ['asignatura', 'materia'],
+  'vehículo': ['vehículo', 'medio de transporte', 'transporte'], 'cubierto': ['cubierto', 'utensilio'], 'electrodoméstico': ['electrodoméstico', 'aparato'],
+  'religión': ['religión'], 'país': ['país'], 'mar': ['mar'], 'insecto': ['insecto', 'animal'], 'bebida': ['bebida']
 };
 const plurals = w => { const n = noAcc(w); const out = [w]; if (/[aeiouáéíóú]$/.test(w)) out.push(w + 's'); else if (/z$/.test(w)) out.push(w.slice(0, -1) + 'ces'); else out.push(noAcc(w) === w ? w + 'es' : n + 'es'); return out };
 const HIPER = B.HIP.filter(h => h[0] !== 'supermercado').map(h => ({ key: 'hip-' + h[0], h: h[0], hijos: h[1] }))
   .concat([['bebida', ['vino', 'gaseosa', 'limonada']], ['país', ['Venezuela', 'Honduras', 'Colombia']], ['religión', ['budismo', 'hinduismo', 'cristianismo']], ['insecto', ['cucaracha', 'mosquito', 'mosca']], ['mar', ['Mediterráneo', 'Rojo', 'Negro']]]
     .map(([h, hijos]) => ({ key: 'hipf-' + h, h, hijos, ficha: 1 })));
 const accHyper = h => [...new Set((HYPV[h] || [h]).flatMap(plurals))];
+/* hipónimos: grupos que no se pisan (un cuchillo no debe poder pasar por herramienta, ni un martillo por instrumento) */
+const HIPO_CHOQUE = { herramienta: ['cubierto', 'instrumento'], cubierto: ['herramienta'], instrumento: ['herramienta', 'cubierto'] };
 const HIPO_OK = ['fruta', 'vehículo', 'herramienta', 'cubierto', 'planeta', 'flor', 'metal', 'deporte', 'continente', 'electrodoméstico', 'mueble', 'instrumento', 'bebida', 'sentido'];
 
 const FICHA_PL = [['regaliz', ['regalices']], ['rubí', ['rubís', 'rubíes']], ['sí', ['síes']], ['caries', ['caries']], ['carácter', ['caracteres']], ['régimen', ['regímenes']]];
@@ -58,7 +62,8 @@ const TREEOPT = { P: 'Propio', A: 'Común · abstracto', I: 'Común · concreto 
 const TREEWHY = { P: 'Nombra a uno en concreto y va con mayúscula: propio.', A: 'Es una idea o un sentimiento, no se puede tocar: común abstracto.', I: 'Se puede percibir, pero no se puede contar (no decimos «tres …»): incontable.', CI: 'Se puede contar y en singular nombra a uno solo: contable individual.', CC: 'Se puede contar y en singular nombra a un grupo: contable colectivo.' };
 const ARBOL = B.NOUNS.map(([w, c]) => ({ key: 'arb-' + w, w, c }));
 const FIGN = { simil: 'Símil', metafora: 'Metáfora', personificacion: 'Personificación', hiperbole: 'Hipérbole', sinestesia: 'Sinestesia', antitesis: 'Antítesis', metonimia: 'Metonimia' };
-const FIGS = B.RAW.map(r => ({ key: 'fig-' + r[0].slice(0, 30), t: r[0], f: r[1], why: r[3] }))
+/* figuras: solo las de nivel 1 y 2 que no admiten otra lectura (las marcadas con «no» o «nodet» en el tema son ambiguas si se dan las siete opciones) */
+const FIGS = B.RAW.filter(r => r[5] <= 2 && !(r[6] && (r[6].no || r[6].nodet))).map(r => ({ key: 'fig-' + r[0].slice(0, 30), t: r[0], f: r[1], why: r[3] }))
   .concat([
     ['Nacer es empezar a morir.', 'antitesis', 'Junta dos ideas contrarias: nacer y morir.'],
     ['El sol era un pan de oro entre las palmeras.', 'metafora', 'Dice que el sol ES un pan de oro, sin «como».'],
@@ -72,7 +77,7 @@ const CONS = B.CON.map(c => ({ key: 'con-' + c[0], c: c[0], tipo: c[1], para: c[
 const PROPN = { adecuacion: 'Adecuación', coherencia: 'Coherencia', cohesion: 'Cohesión' };
 const PROPS = B.PROP.map(p => ({ key: 'prop-' + strip(p[0]).slice(0, 30), t: p[0], p: p[1], why: p[2] }));
 const TVF = B.VF.map(v => ({ key: 'tvf-' + v[0].slice(0, 30), t: v[0], v: !!v[1], why: v[2] }));
-const MMWHY = { propio: 'Es un nombre propio: va con mayúscula.', comun: 'Es un nombre común: va con minúscula.', dias: 'Los días, los meses y las estaciones van con minúscula.', idioma: 'Los idiomas van con minúscula.', preg: 'Después de «?» o «!» que cierran la frase, mayúscula.', punto: 'Después de punto, mayúscula.', coma: 'Después de coma se sigue con minúscula.', titulo: 'La primera palabra del título de una obra va con mayúscula.', ntitulo: 'En un título solo va con mayúscula la primera palabra (y los nombres propios).', sigla: 'Las siglas se escriben enteras en mayúscula.', inicio: 'La primera palabra de un texto va con mayúscula.' };
+const MMWHY = { propio: 'Es un nombre propio: va con mayúscula.', comun: 'No es un nombre propio ni va después de punto: va con minúscula.', dias: 'Los días, los meses y las estaciones van con minúscula.', idioma: 'Los idiomas van con minúscula.', preg: 'Después de «?» o «!» que cierran la frase, mayúscula.', punto: 'Después de punto, mayúscula.', coma: 'Después de coma se sigue con minúscula.', titulo: 'La primera palabra del título de una obra va con mayúscula.', ntitulo: 'En un título solo va con mayúscula la primera palabra (y los nombres propios).', sigla: 'Las siglas se escriben enteras en mayúscula.', inicio: 'La primera palabra de un texto va con mayúscula.' };
 const MAYS = B.MM.map(m => ({ key: 'may-' + m[0].slice(0, 30), t: m[0], may: m[1] === 'may', r: m[2], ok: m[4] }));
 const BIENS = B.BIEN.map(b => ({ key: 'bien-' + b[0].slice(0, 30), ok: b[0], mal: [b[1], b[2]], why: b[3] }));
 const LVFS = B.LVF.map(v => ({ key: 'lvf-' + v[0].slice(0, 30), t: v[0], v: !!v[1], why: v[2] }));
@@ -97,7 +102,7 @@ function genExam(id) {
   /* 2: hipónimos (primero, para que su hiperónimo no salga en el 1) */
   const X = HIPER.filter(h => HIPO_OK.includes(h.h) && !h.ficha && h.hijos.length >= 4);
   const x = pickW(X, 1, k)[0];
-  const dis = shuf(X.filter(h => h !== x).flatMap(h => h.hijos)).slice(0, 4);
+  const dis = shuf(X.filter(h => h !== x && !(HIPO_CHOQUE[x.h] || []).includes(h.h)).flatMap(h => h.hijos)).slice(0, 4);
   Q.s2 = [{ key: x.key + '-hipo', type: 'multi', h: x.h, ok: shuf(x.hijos).slice(0, 4), opts: null }];
   Q.s2[0].opts = shuf(Q.s2[0].ok.concat(dis));
   /* 1: hiperónimos (al menos dos de la ficha) */
